@@ -1409,6 +1409,10 @@ function pfFormAc(tablo, id, onDolgu) {
           <option value="teyitli"${v.bant_durumu === 'teyitli' ? ' selected' : ''}>Teyitli (son bilançoyla hesaplandı)</option></select></label>
         <label>Yeniden hesaplama eşiği<input name="esik" type="number" step="any" value="${val(v.esik)}" placeholder="${v.izle_ust ? 'vars. ' + (Math.round(v.izle_ust * 110) / 100) : 'vars. izle üst × 1,10'}"></label>
         <label>Seviyeler güncellendi<input name="seviye_guncelleme" type="date" value="${val(v.seviye_guncelleme)}"></label>
+        <label>Azami ağırlık %<input name="tavan" type="number" step="any" value="${val(v.tavan)}"></label>
+        <label class="tam">Not (kartın detayında; "Kovadan tek pozisyon" ayrıca ekleniyor)<input name="aciklama" value="${val(v.aciklama)}"></label>
+        <label class="tam">Logo adresi (boşsa otomatik logo)<input name="logo_url" value="${val(v.logo_url)}"></label>
+        <label>Logo yükle<input type="file" accept="image/png,image/jpeg,image/webp" onchange="pfFormLogo(this)"></label>
         <label>Kontrol tarihi<input name="kontrol_tarihi" type="date" value="${val(v.kontrol_tarihi)}"></label>
         <label>Elle fiyat (yedek)<input name="fiyat_elle" type="number" step="any" value="${val(v.fiyat_elle)}"></label>
         <label>Sıra<input name="sira" type="number" value="${val(v.sira ?? 0)}"></label>
@@ -1446,8 +1450,15 @@ function pfFormAc(tablo, id, onDolgu) {
       <label class="tam">Etiket testi cevabı — "Kârı siyasete ya da iş modeli değişimine bağlı mı?"<textarea name="etiket_cevap">${val(v.etiket_cevap)}</textarea></label>
     </div>
 
-    <fieldset data-sinif="cekirdek firsat tematik"><legend>Durum ve tavan — /portfoy sayfasında görünür</legend><div class="pf-af-izgara">
-      <label class="tam">Durum metni (ör. "Aktif · yeni nakitle ekleme yok"; {alim_tam_ust} güncel seviyeyle dolar)<input name="sv_durum_metni" value="${val(sv.durum_metni)}"></label>
+    <fieldset data-sinif="cekirdek firsat tematik"><legend>Kart — /portfoy sayfasında görünür</legend><div class="pf-af-izgara">
+      <label>Durum hapı (ör. Aktif, Yarım ağırlık)<input name="sv_durum_etiketi" value="${val(sv.durum_etiketi)}" placeholder="${sinifIlk === 'cekirdek' ? 'Taşınıyor' : 'Aktif'}"></label>
+      <label>Hap rengi<select name="sv_durum_tonu">
+        ${[['', '— otomatik —'], ['on', 'Yeşil (aktif)'], ['half', 'Turuncu (yarım)'], ['wait', 'Gri (bekliyor)']]
+          .map(([k, a]) => `<option value="${k}"${(sv.durum_tonu || '') === k ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label class="tam">Not (kartın detayında; {alim_tam_ust} gibi seviyeler güncel kurla dolar)<input name="sv_aciklama" value="${val(sv.aciklama)}"></label>
+      <label class="tam">Logo adresi (boşsa otomatik logo)<input name="logo_url" value="${val(v.logo_url)}"></label>
+      <label>Logo yükle<input type="file" accept="image/png,image/jpeg,image/webp" onchange="pfFormLogo(this)"></label>
+      <label class="tam">Durum metni (tez sayfasındaki kutu; {alim_tam_ust} güncel seviyeyle dolar)<input name="sv_durum_metni" value="${val(sv.durum_metni)}"></label>
       <label>Ağırlık tavanı % (boşsa sınıfınki)<input name="sv_tavan" type="number" step="any" value="${val(sv.tavan ?? (sinifIlk === 'tematik' ? 5 : ''))}"></label>
       <label class="tam">Tavan gerekçesi (sınıfınkinden düşükse)<input name="sv_tavan_gerekce" value="${val(sv.tavan_gerekce)}"></label>
       <label class="tam">Kontrol noktaları (her satıra bir tane)<textarea name="sv_kontroller">${satirlar(sv.kontroller)}</textarea></label>
@@ -1552,12 +1563,15 @@ async function pfKaydet() {
       sira: sayi('sira') || 0, kova_tek: al('kova_tek'), kirilma: liste('kirilma'), notlar: al('notlar') || null,
       bant_durumu: al('bant_durumu') === 'teyitli' ? 'teyitli' : 'tahmini',
       esik: sayi('esik'), seviye_guncelleme: al('seviye_guncelleme') || null,
+      tavan: sayi('tavan'), aciklama: al('aciklama') || null, logo_url: al('logo_url') || null,
     });
   } else {
     const sinif = al('sinif');
     // sinif_veri yalnızca seçili sınıfın alanlarını taşıyor: sınıf değişince eski anahtarlar kalmasın
     const sv = {};
     if (sinif !== 'swing') Object.assign(sv, {
+      durum_etiketi: al('sv_durum_etiketi') || null, durum_tonu: al('sv_durum_tonu') || null,
+      aciklama: al('sv_aciklama') || null,
       durum_metni: al('sv_durum_metni') || null, tavan: sayi('sv_tavan'),
       tavan_gerekce: al('sv_tavan_gerekce') || null, kontroller: liste('sv_kontroller'),
     });
@@ -1583,6 +1597,7 @@ async function pfKaydet() {
       adet: sayi('adet'), maliyet: sayi('maliyet'), fiyat_elle: sayi('fiyat_elle'),
       tez_id: sayi('tez_id'), kontrol_tarihi: al('kontrol_tarihi') || null,
       seviye_guncelleme: al('seviye_guncelleme') || null,
+      logo_url: al('logo_url') || null,   // gizli alan grubunda olsa da okunuyor (swing'de kaybolmasın)
       etiket_tarihi: al('etiket_tarihi') || null, etiket_cevap: al('etiket_cevap') || null,
       durum: al('durum'), sira: sayi('sira') || 0, notlar: al('notlar') || null,
       sinif_veri: sv,
@@ -1601,6 +1616,70 @@ async function pfKaydet() {
   } catch (e) {
     if (durum) durum.textContent = '⚠ ' + e.message;
   }
+}
+
+/* ── LOGOLAR ──
+   Dosya Supabase Storage'a sitenin yükleme ucuyla gidiyor (tez kapağıyla
+   aynı uç), dönen genel adres o ticker'ın açık pozisyonuna ve kalite
+   satırına logo_url olarak yazılıyor. logo_url boşsa sayfa sitenin logo
+   ucuna (/api/logo), o da yoksa baş harfe düşüyor. */
+function pfDosyaOku(file) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = e => ok(e.target.result); r.onerror = no; r.readAsDataURL(file); });
+}
+async function pfLogoYukle(file, ticker) {
+  const s = pfSecret();
+  if (!s) throw new Error('şifre girilmedi');
+  const base64 = await pfDosyaOku(file);
+  const ext = (file.name.match(/\.([a-z0-9]+)$/i) || [, 'png'])[1].toLowerCase();
+  const r = await fetch('/api/tez-admin?action=upload_image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s },
+    body: JSON.stringify({ filename: `logo-${ticker.toLowerCase()}.${ext}`, base64 }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) _tezSecret = null;
+  if (!r.ok || !d.url) throw new Error(d.error || ('HTTP ' + r.status));
+  return d.url;
+}
+async function pfLogoTopluYukle(files) {
+  const durum = document.getElementById('pfDurum');
+  const yaz = t => { if (durum) durum.textContent = t; };
+  if (!files || !files.length) return;
+  if (!_pf) { yaz('Önce ↻ Yükle ile listeyi getir.'); return; }
+  const rapor = [];
+  for (const f of Array.from(files)) {
+    const tk = f.name.replace(/\.[^.]+$/, '').toUpperCase().replace(/[^A-Z0-9.]/g, '');
+    const hedef = [
+      ..._pf.pozisyonlar.filter(p => p.durum === 'acik' && String(p.ticker).toUpperCase() === tk).map(p => ({ tablo: 'pozisyon', id: p.id })),
+      ..._pf.kalite.filter(k => String(k.ticker).toUpperCase() === tk).map(k => ({ tablo: 'kalite', id: k.id })),
+    ];
+    if (!hedef.length) { rapor.push(`${tk}: listede yok, atlandı`); continue; }
+    try {
+      yaz(`${tk} yükleniyor…`);
+      const url = await pfLogoYukle(f, tk);
+      for (const h of hedef) await pfIstek('PUT', { tablo: h.tablo, id: h.id, logo_url: url });
+      rapor.push(`${tk}: tamam`);
+    } catch (e) {
+      rapor.push(`${tk}: ⚠ ${e.message}`);
+    }
+  }
+  await loadPortfoyAdmin();
+  yaz('Logolar — ' + rapor.join(' · '));
+}
+// Formdaki tek logo alanı için
+async function pfFormLogo(input) {
+  const f = input.files && input.files[0];
+  const tk = (document.querySelector('#pfForm [name="ticker"]') || {}).value || '';
+  const alan = document.querySelector('#pfForm [name="logo_url"]');
+  const d = document.getElementById('pfFormDurum');
+  if (!f || !alan) return;
+  if (!tk.trim()) { if (d) d.textContent = 'Önce ticker yaz.'; return; }
+  try {
+    if (d) d.textContent = 'Logo yükleniyor…';
+    alan.value = await pfLogoYukle(f, tk.trim().toUpperCase());
+    if (d) d.textContent = 'Logo yüklendi; kaydetmeyi unutma.';
+  } catch (e) { if (d) d.textContent = '⚠ ' + e.message; }
+  input.value = '';
 }
 
 async function pfSil(tablo, id, ticker) {

@@ -136,8 +136,9 @@ export default async function handler(req, res) {
             fiyat: p.fiyat, para: p.para,
             seviye: p.seviye, kur_bazli: p.kur_bazli, kur_canli: p.kur_canli,
             kur_ref_tarih: p.kur_bazli ? (sv.kur_ref_tarih || null) : null,
-            durum_metni: p.durum_metni,
+            durum_metni: p.durum_metni, aciklama: p.aciklama, logo_url: p.logo_url || null,
             sinif_veri: {
+              durum_etiketi: sv.durum_etiketi, durum_tonu: sv.durum_tonu,
               kirilma: sv.kirilma, beklenen_getiri: sv.beklenen_getiri,
               beklenen_deger: sv.beklenen_deger, ufuk_tarihi: sv.ufuk_tarihi,
               donduruldu: sv.donduruldu, donduruldu_tarih: sv.donduruldu_tarih,
@@ -159,6 +160,7 @@ export default async function handler(req, res) {
         // Eşiğin kendisi çıkmıyor; yalnızca altına inilip inilmediği
         bant_durumu: k.bant_durumu, seviye_guncelleme: k.seviye_guncelleme || null,
         yeniden_hesapla: k.yeniden_hesapla,
+        tavan: k.tavan ?? null, aciklama: k.aciklama || null, logo_url: k.logo_url || null,
       }));
 
       // 14 kadar ticker için Yahoo çağrısı var; her ziyaretçide tekrarlanmasın
@@ -355,10 +357,10 @@ export default async function handler(req, res) {
     const ALANLAR = {
       pozisyon: ['ticker', 'piyasa', 'sinif', 'alt_tip', 'kova', 'adet', 'maliyet', 'fiyat_elle',
                  'tez_id', 'kontrol_tarihi', 'etiket_tarihi', 'etiket_cevap', 'sinif_veri',
-                 'gorunur', 'durum', 'sira', 'notlar', 'seviye_guncelleme'],
+                 'gorunur', 'durum', 'sira', 'notlar', 'seviye_guncelleme', 'logo_url'],
       kalite:   ['ticker', 'piyasa', 'kova', 'izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust',
                  'cekirdek_ust', 'kirilma', 'kontrol_tarihi', 'notlar', 'kova_tek', 'fiyat_elle', 'sira',
-                 'seviye_guncelleme', 'bant_durumu', 'esik'],
+                 'seviye_guncelleme', 'bant_durumu', 'esik', 'logo_url', 'tavan', 'aciklama'],
     };
     const b = req.body || {};
     const tur = b.tablo;
@@ -377,6 +379,12 @@ export default async function handler(req, res) {
     for (const k of ALANLAR[tur]) if (k in b) temiz[k] = (b[k] === '' ? null : b[k]);
     if ('ticker' in temiz) temiz.ticker = String(temiz.ticker || '').toUpperCase().replace(/[^A-Z0-9.]/g, '');
     if ('bant_durumu' in temiz && !['tahmini', 'teyitli'].includes(temiz.bant_durumu)) temiz.bant_durumu = 'tahmini';
+    // Logo yalnızca kendi Supabase depomuzdan ya da site içi yoldan gelebilir
+    if ('logo_url' in temiz && temiz.logo_url != null) {
+      const u = String(temiz.logo_url).trim();
+      const izinli = u.startsWith(`${SUPABASE_URL}/storage/v1/object/public/`) || /^\/[A-Za-z0-9/_.?=&%-]*$/.test(u);
+      temiz.logo_url = izinli ? u : null;
+    }
 
     /* Seviyeler: bir bant ya da satış seviyesi değişince seviye_guncelleme
        bugüne çekiliyor. Admin tarihi kendisi değiştirdiyse onunki geçerli. */
@@ -725,8 +733,10 @@ const SEVIYE_ANAHTAR = ['satis_1', 'satis_1_ust', 'satis_2', 'alim_tam_ust', 'al
 const KALITE_BANT = ['izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust', 'cekirdek_ust'];
 
 function paraYaz(x, para) {
+  // Seviye yuvarlaması sayfayla aynı: 100 ve üstü kuruşsuz, altı tek ondalık
   const n = Number(x);
-  const s = n.toLocaleString('tr-TR', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  const s = n >= 100 ? Math.round(n).toLocaleString('tr-TR')
+    : (Math.round(n * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
   return para === 'TRY' ? s + ' TL' : '$' + s;
 }
 function bugunIst() {
@@ -789,9 +799,11 @@ async function portfoyVerisi(headers) {
     p.uzaklik_1 = (s1 && p.fiyat) ? (s1 - p.fiyat) / p.fiyat : null;   // satış seviyesine kalan yol
     p.uzaklik_2 = (s2 && p.fiyat) ? (s2 - p.fiyat) / p.fiyat : null;
     // Durum metnindeki {alim_tam_ust} gibi yer tutucular güncel seviyeyle dolar
-    p.durum_metni = sv.durum_metni
-      ? String(sv.durum_metni).replace(/\{(\w+)\}/g, (m, a) => p.seviye[a] != null ? paraYaz(p.seviye[a], p.para) : m)
+    const yerTut = (t) => t
+      ? String(t).replace(/\{(\w+)\}/g, (m, a) => p.seviye[a] != null ? paraYaz(p.seviye[a], p.para) : m)
       : null;
+    p.durum_metni = yerTut(sv.durum_metni);
+    p.aciklama = yerTut(sv.aciklama);   // kartın "Not"u; {alim_tam_ust} gibi seviyeler güncel kurla
   }
   for (const p of poz) {
     p.agirlik = (p.durum === 'acik' && p.tutar_usd && toplam) ? p.tutar_usd / toplam : null;

@@ -297,6 +297,11 @@ const DOMAIN_MAP = {
   'BKNG':   'bookingholdings.com',
   'ABNB':   'airbnb.com',
   'MAR':    'marriott.com',
+  // ── Portföy / kalite listesi (29.11.2026'da logoları elle doğrulandı) ──
+  'RGYAS':  'ronesans.com',      // Rönesans Gayrimenkul — grup alan adının logosu
+  'USAR':   'usare.com',
+  'CPRT':   'copart.com',
+  'VEEV':   'veeva.com',
 };
 
 export default async function handler(req, res) {

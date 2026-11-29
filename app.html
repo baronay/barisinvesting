@@ -2257,48 +2257,134 @@ body.route-tezoku   #tezOkuRoot{display:block;}
 body.route-terminal #terminalRoot{display:block;}
 body.route-portfoy  #portfoyRoot{display:block;}
 
-/* ── PORTFÖY YAPISI (/portfoy) ──────────────────────────────────────
-   Tablolarda zemin ve metin rengi AÇIKÇA veriliyor: sitenin genel CSS'i
-   tablo zeminini koyulaştırıp metni okunmaz yapabiliyor. Mobilde tablo,
-   her hücrenin etiketini data-l'den aldığı kart yığınına dönüyor. */
-.pf-cerceve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 34px;}
-.pf-kart{border:1px solid var(--portal-border-s);border-top:2px solid var(--accent);border-radius:12px;padding:16px 16px 14px;background:var(--anthracite2);}
-.pf-kart-k{font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);margin-bottom:7px;}
-.pf-kart-h{font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--cream);margin-bottom:6px;}
-.pf-kart-p{font-size:13px;line-height:1.6;color:var(--cream2);}
-.pf-bolum{margin:30px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
-.pf-bolum h2{font-family:var(--font-head);font-size:24px;font-weight:600;color:var(--cream);margin:0;}
-.pf-bolum span{font-size:12.5px;color:var(--cream2);opacity:.75;}
-.pf-tablo-sar{overflow-x:auto;border:1px solid var(--portal-border-s);border-radius:12px;background:var(--anthracite2);}
-table.pf-tablo{width:100%;border-collapse:collapse;background:var(--anthracite2);color:var(--cream);font-size:13.5px;}
-table.pf-tablo th{background:var(--anthracite);color:var(--cream2);font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;text-align:left;padding:11px 14px;border-bottom:1px solid var(--portal-border-s);white-space:nowrap;}
-table.pf-tablo td{background:var(--anthracite2);color:var(--cream);padding:12px 14px;border-bottom:1px solid var(--portal-border);vertical-align:top;}
-table.pf-tablo tr:last-child td{border-bottom:none;}
-.pf-tk{font-family:var(--font-mono);font-weight:700;letter-spacing:.5px;color:var(--cream);}
-.pf-rozet{display:inline-block;font-family:var(--font-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--portal-border-s);color:var(--cream2);white-space:nowrap;vertical-align:1px;}
-.pf-rozet.vurgu{border-color:rgba(194,173,132,.45);color:var(--accent);}
-.pf-sayi{font-family:var(--font-mono);white-space:nowrap;}
-.pf-soluk{color:var(--cream2);opacity:.72;font-size:12px;line-height:1.5;margin-top:3px;}
-.pf-tez{color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap;}
-.pf-not{font-size:11.5px;color:var(--cream2);opacity:.7;line-height:1.7;margin:22px 0 6px;}
-.pf-beyan{margin:10px 0 16px;padding-left:12px;border-left:2px solid var(--accent);font-size:13.5px;line-height:1.6;color:var(--cream);max-width:62ch;}
-.pf-aciklama{margin:-2px 0 10px;font-size:12.5px;line-height:1.6;color:var(--cream2);opacity:.8;max-width:70ch;}
-.pf-tarih{font-family:var(--font-mono);font-size:10px;letter-spacing:.3px;color:var(--cream2);opacity:.6;margin-top:5px;white-space:nowrap;}
-.pf-tahmini .pf-bant{opacity:.55;}
-.pf-rozet.tahmini{border-style:dashed;}
-.pf-rozet.teyitli{border-color:rgba(194,173,132,.45);color:var(--accent);}
-.pf-hesap{font-style:italic;color:var(--cream2);opacity:.75;}
-@media(max-width:900px){.pf-cerceve{grid-template-columns:1fr 1fr;}}
-@media(max-width:640px){
-  .pf-cerceve{grid-template-columns:1fr;gap:10px;margin-bottom:24px;}
-  .pf-bolum h2{font-size:21px;}
-  .pf-tablo-sar{border:none;background:none;overflow:visible;}
-  table.pf-tablo,table.pf-tablo tbody,table.pf-tablo tr,table.pf-tablo td{display:block;width:100%;}
-  table.pf-tablo thead{display:none;}
-  table.pf-tablo tr{border:1px solid var(--portal-border-s);border-radius:12px;margin-bottom:10px;padding:6px 0;background:var(--anthracite2);}
-  table.pf-tablo td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:7px 14px;border-bottom:none;text-align:right;}
-  table.pf-tablo td::before{content:attr(data-l);font-family:var(--font-mono);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cream2);opacity:.7;text-align:left;flex:0 0 auto;padding-top:3px;}
-  table.pf-tablo td.pf-ilk{font-size:15px;padding-top:10px;}
+/* ── PORTFÖY YAPISI (/portfoy) — onaylı yapı, sitenin kart dili ─────
+   Yapı portfoy.html'den (sınıf kutuları, kart, cetvel, hap, detay);
+   renk/font/hareket sitenin kendisinden: .pt-tez-card zemini ve hover'ı,
+   Playfair başlık, JetBrains Mono ticker/rakam, .ptz-sig tarzı rozet,
+   pfxUp/pfxFade girişleri ve .pt-enter'deki ışık süzülmesi.
+   Sınıflar .pfs- önekli ve #portfoyRoot .pfs altına kapalı: sitede
+   terminalin portföy kutusu için .pf-row/.pf-title zaten var. */
+#portfoyRoot .pt-wrap{padding-bottom:0;}
+#portfoyRoot .pfs{
+  --card:rgba(255,255,255,0.025); --card2:rgba(255,255,255,0.04); --line:rgba(255,255,255,0.07);
+  --line-h:rgba(194,173,132,0.30); --ink:var(--cream); --soft:var(--cream2); --muted:#9CA3AF;
+  --core:var(--cream); --opp:var(--accent); --them:#9CA3AF; --qual:#10B981;
+  --buy:16,185,129; --sell:194,173,132;
+  color:var(--ink); font-family:var(--font-body,'Inter',system-ui,sans-serif);
+  font-size:16px; line-height:normal; letter-spacing:normal;   /* body 14px/1.6/.1px miras bırakıyor */
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+}
+#portfoyRoot .pfs *{box-sizing:border-box}
+#portfoyRoot .pfs-wrap{max-width:1180px;margin:0 auto;padding:38px 28px 64px}
+
+/* giriş — sitenin .pt-hero dili */
+#portfoyRoot .pfs-kas{font-family:var(--font-mono);font-size:10px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin:0 0 16px}
+#portfoyRoot .pfs-h1{font-family:var(--font-head);font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.5px;color:var(--cream);margin:0 0 18px}
+#portfoyRoot .pfs-h1 em{font-style:italic;color:var(--accent)}
+#portfoyRoot .pfs-lead{color:var(--soft);font-size:15px;line-height:1.7;max-width:600px;margin:0 0 10px}
+#portfoyRoot .pfs-own{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 30px;padding-left:12px;border-left:2px solid var(--accent)}
+#portfoyRoot .pfs-classes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:44px}
+#portfoyRoot .pfs-cls{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
+#portfoyRoot .pfs-cls::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:0 0 2px 2px;background:var(--c);opacity:.85}
+#portfoyRoot .pfs-cls:hover{transform:translateY(-2px);border-color:var(--line-h);background:var(--card2)}
+#portfoyRoot .pfs-cls b{display:block;font-family:var(--font-head);font-size:17px;font-weight:600;color:var(--cream);margin:2px 0 6px}
+#portfoyRoot .pfs-cls span{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+
+/* bölüm — sitenin .pt-sec-head dili */
+#portfoyRoot .pfs-sec{margin:0 0 40px}
+#portfoyRoot .pfs-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#portfoyRoot .pfs-sec-h h2{font-family:var(--font-head);font-weight:600;font-size:22px;line-height:1.25;letter-spacing:-.2px;margin:0;color:var(--cream)}
+#portfoyRoot .pfs-dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent),0 0 14px color-mix(in srgb,var(--c) 55%,transparent);display:inline-block}
+#portfoyRoot .pfs-sec-s{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--portal-border)}
+#portfoyRoot .pfs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+
+/* kart — .pt-tez-card zemini + hover; köşede altın ışık */
+#portfoyRoot .pfs-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px 18px;overflow:hidden;
+  transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s,background .25s,box-shadow .25s}
+#portfoyRoot .pfs-card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;border-radius:0 2px 2px 0;background:var(--c);opacity:.9}
+#portfoyRoot .pfs-card::after{content:"";position:absolute;right:-40%;top:-70%;width:90%;height:150%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent);opacity:0;transition:opacity .35s}
+#portfoyRoot .pfs-card:hover{transform:translateY(-3px);border-color:var(--line-h);background:var(--card2);box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 0 1px rgba(194,173,132,.06)}
+#portfoyRoot .pfs-card:hover::after{opacity:1}
+#portfoyRoot .pfs-card > *{position:relative;z-index:1}
+#portfoyRoot .pfs-top{display:flex;align-items:center;gap:12px}
+/* Logo kutusu: yatay yazı logoları (VISA, AbbVie) sığsın diye geniş; krem zemin
+   koyu logoları da okunur tutuyor */
+#portfoyRoot .pfs-logo{flex:none;width:52px;height:40px;border-radius:10px;background:#f6f3ec;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.25);transition:transform .25s}
+#portfoyRoot .pfs-card:hover .pfs-logo{transform:scale(1.04)}
+#portfoyRoot .pfs-logo img{max-width:42px;max-height:30px;width:auto;height:auto;object-fit:contain}
+#portfoyRoot .pfs-logo.ph{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);color:var(--c);font-family:var(--font-mono);font-weight:600;font-size:16px}
+#portfoyRoot .pfs-id{flex:1;min-width:0}
+#portfoyRoot .pfs-tk{font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:.5px;color:var(--cream);text-decoration:none;transition:color .2s}
+#portfoyRoot a.pfs-tk:hover{color:var(--accent)}
+#portfoyRoot .pfs-meta{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#portfoyRoot .pfs-px{font-family:var(--font-mono);font-weight:500;font-size:16px;color:var(--cream)}
+
+/* cetvel: yeşil alım bandı, altın satış kademeleri; fiyat iğnesi nabız gibi parlıyor */
+#portfoyRoot .pfs-rl{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.06);margin:18px 0 12px}
+#portfoyRoot .pfs-z{position:absolute;top:0;bottom:0}
+#portfoyRoot .pfs-z.b1{background:rgba(var(--buy),.85)} #portfoyRoot .pfs-z.b2{background:rgba(var(--buy),.5)} #portfoyRoot .pfs-z.b3{background:rgba(var(--buy),.24)}
+#portfoyRoot .pfs-z.s1{background:rgba(var(--sell),.45)} #portfoyRoot .pfs-z.s2{background:rgba(var(--sell),.95);box-shadow:0 0 10px rgba(var(--sell),.35)}
+#portfoyRoot .pfs-z.est{background-image:repeating-linear-gradient(135deg,transparent 0 4px,rgba(11,15,21,.6) 4px 7px)}
+#portfoyRoot .pfs-z:first-child{border-radius:3px 0 0 3px} #portfoyRoot .pfs-z.end{border-radius:0 3px 3px 0}
+#portfoyRoot .pfs-pin{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--cream);border:2px solid var(--anthracite);
+  box-shadow:0 0 0 1px var(--cream),0 0 12px rgba(236,228,212,.45);animation:pfsNabiz 2.6s ease-in-out infinite}
+@keyframes pfsNabiz{0%,100%{box-shadow:0 0 0 1px var(--cream),0 0 8px rgba(236,228,212,.35)}50%{box-shadow:0 0 0 1px var(--cream),0 0 0 5px rgba(194,173,132,.16),0 0 16px rgba(194,173,132,.55)}}
+#portfoyRoot .pfs-band{border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.55;padding:9px 12px;margin:14px 0 12px}
+
+/* alt satır */
+#portfoyRoot .pfs-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#portfoyRoot .pfs-lv{font-size:13px;color:var(--soft);min-width:0}
+#portfoyRoot .pfs-lv b{font-family:var(--font-mono);color:var(--cream);font-weight:500}
+#portfoyRoot .pfs-lv i{font-style:normal;color:var(--muted)}
+/* hap — sitenin .ptz-sig rozeti */
+#portfoyRoot .pfs-pill{flex:none;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--portal-border-s);color:var(--cream2);background:transparent;white-space:nowrap}
+#portfoyRoot .pfs-pill.on{color:#10B981;border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08);box-shadow:0 0 12px rgba(16,185,129,.12)}
+#portfoyRoot .pfs-pill.wait{color:#9CA3AF;border-color:rgba(156,163,175,.3)}
+#portfoyRoot .pfs-pill.half{color:var(--accent);border-color:rgba(194,173,132,.45);background:var(--accent-dim);box-shadow:0 0 12px rgba(194,173,132,.14)}
+#portfoyRoot .pfs-pill.ok{color:#10B981;border-color:rgba(16,185,129,.45)}
+
+/* detay */
+#portfoyRoot .pfs-card details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+#portfoyRoot .pfs-card summary{list-style:none;cursor:pointer;color:var(--muted);font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;user-select:none;transition:color .2s}
+#portfoyRoot .pfs-card summary:hover,#portfoyRoot .pfs-card details[open] summary{color:var(--accent)}
+#portfoyRoot .pfs-card summary::-webkit-details-marker{display:none}
+#portfoyRoot .pfs-card summary::after{content:"▾";font-size:10px;transition:transform .2s}
+#portfoyRoot .pfs-card details[open] summary::after{transform:rotate(180deg)}
+#portfoyRoot .pfs-card details[open] .pfs-dl{animation:pfxFade .35s ease both}
+#portfoyRoot .pfs-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 4px;font-size:13px;line-height:1.5}
+#portfoyRoot .pfs-dl dt{color:var(--muted)} #portfoyRoot .pfs-dl dd{margin:0;color:var(--soft)}
+#portfoyRoot .pfs-dl a{color:var(--accent);text-decoration:none;font-weight:600}
+#portfoyRoot .pfs-dl a:hover{text-decoration:underline}
+
+#portfoyRoot .pfs-foot{border-top:1px solid var(--portal-border);padding-top:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+#portfoyRoot .pfs-foot p{margin:0 0 6px}
+#portfoyRoot .pfs-bos{color:var(--muted);font-size:13px}
+
+/* giriş animasyonları — sitenin pfxUp/pfxFade'i; kartlar sırayla */
+body.route-portfoy #portfoyRoot .pt-topbar{animation:pfxFade .5s ease backwards}
+body.route-portfoy #portfoyRoot .pfs-wrap > *{animation:pfxUp .6s cubic-bezier(.4,0,.2,1) backwards}
+body.route-portfoy #portfoyRoot .pfs-wrap > :nth-child(2){animation-delay:.06s}
+body.route-portfoy #portfoyRoot .pfs-wrap > :nth-child(3){animation-delay:.12s}
+body.route-portfoy #portfoyRoot .pfs-wrap > :nth-child(4){animation-delay:.18s}
+body.route-portfoy #portfoyRoot .pfs-wrap > :nth-child(n+5){animation-delay:.24s}
+body.route-portfoy #portfoyRoot .pfs-card{animation:pfxUp .55s cubic-bezier(.4,0,.2,1) backwards;animation-delay:calc(.28s + var(--i,0) * 55ms)}
+@media (prefers-reduced-motion:reduce){
+  body.route-portfoy #portfoyRoot *,body.route-portfoy #portfoyRoot *::after{animation:none!important;transition:none!important}
+}
+
+@media (max-width:900px){#portfoyRoot .pfs-classes{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){
+  #portfoyRoot .pfs-wrap{padding:26px 16px 44px}
+  #portfoyRoot .pfs-classes{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:32px}
+  #portfoyRoot .pfs-cls{padding:13px 13px 12px}
+  #portfoyRoot .pfs-cls b{font-size:15px}
+  #portfoyRoot .pfs-cls span{font-size:12px}
+  #portfoyRoot .pfs-grid{grid-template-columns:1fr;gap:9px}
+  #portfoyRoot .pfs-card{padding:14px 14px 10px 16px}
+  #portfoyRoot .pfs-card:hover{transform:none}
+  #portfoyRoot .pfs-rl{margin:15px 0 10px}
 }
 
 /* ── Premium giriş animasyonları (landing'den) ── */
@@ -3837,6 +3923,7 @@ body{overflow-x:hidden;max-width:100vw;}
         <button class="admin-refresh" onclick="loadPortfoyAdmin()" style="margin-left:10px">↻ Yükle</button>
         <button class="admin-refresh" onclick="pfFormAc('pozisyon')" style="margin-left:6px">+ Pozisyon</button>
         <button class="admin-refresh" onclick="pfFormAc('kalite')" style="margin-left:6px">+ Kalite ismi</button>
+        <label class="admin-refresh" style="margin-left:6px;cursor:pointer" title="Birden çok PNG seç; dosya adı ticker olmalı (MSFT.png). Yüklenen logo o ticker'ın pozisyonuna ve kalite satırına bağlanır.">Logoları yükle<input type="file" accept="image/png,image/jpeg,image/webp" multiple style="display:none" onchange="pfLogoTopluYukle(this.files);this.value=''"></label>
         <a class="admin-refresh" href="/portfoy" target="_blank" rel="noopener" style="margin-left:6px;text-decoration:none">Sayfayı aç ↗</a>
       </div>
       <div id="pfDurum" style="font-size:11px;color:#8a93a3;margin-bottom:8px;">↻ ile yükle — fiyatlar canlı çekilir</div>
@@ -4105,29 +4192,51 @@ body{overflow-x:hidden;max-width:100vw;}
       </div>
     </div>
 
-    <div class="pt-hero" style="padding:46px 0 22px">
-      <div class="pt-eyebrow">&#9672; Portföy Yapısı</div>
-      <h1 class="pt-h1" style="font-size:clamp(30px,4vw,44px)">Sinyal değil, <em>sistem</em></h1>
-      <p class="pf-beyan">Bu sayfa kendi portföyümü ve onu yönettiğim kuralları gösteriyor; kimseye alım ya da satım önerisi değildir.</p>
-      <p class="pt-lede">Kararlarımı habere değil, önceden yazdığım kurallara ve takvime bağlıyorum. Her pozisyon, şirketin kârının ne kadar sağlam olduğuna göre bir sınıfa giriyor ve satış mantığı o sınıfa göre değişiyor. Sınıfı belirleyen soru her bilançoda yeniden soruluyor: <b>Bu şirketin kârı siyasete ya da iş modelinin değişmesine bağlı mı?</b> Cevap evetse, pozisyon çekirdek olamaz.</p>
-    </div>
+  </div>
+  <!-- Onaylı tasarım (portfoy.html). Kartlar loadPortfoyPage() ile
+       /api/tez-admin?pub=1&entity=portfoy verisinden çiziliyor. -->
+  <div class="pfs">
+    <div class="pfs-wrap">
+      <div class="pfs-kas">&#9672; Portföy Yapısı</div>
+      <h1 class="pfs-h1">Sinyal değil, <em>sistem</em></h1>
+      <p class="pfs-lead">Kararlarımı habere değil, önceden yazdığım kurallara ve takvime bağlıyorum. Her pozisyon, şirketin kârının ne kadar sağlam olduğuna göre bir sınıfa giriyor ve satış mantığı o sınıfa göre değişiyor.</p>
+      <p class="pfs-own">Bu sayfa kendi portföyümü ve onu yönettiğim kuralları gösteriyor; kimseye alım ya da satım önerisi değildir.</p>
 
-    <div class="pf-cerceve">
-      <div class="pf-kart"><div class="pf-kart-k">Sınıf 1</div><div class="pf-kart-h">Çekirdek</div>
-        <div class="pf-kart-p">Kârı kimseye bağlı olmayan, yıllarca büyümesini beklediğim şirketler. Fiyat yükseldi diye satmıyorum; tek çıkış sebebi işin bozulması.</div></div>
-      <div class="pf-kart"><div class="pf-kart-k">Sınıf 2</div><div class="pf-kart-h">Fırsat</div>
-        <div class="pf-kart-p">Piyasanın yanlış fiyatladığını düşündüğüm ya da kârını onarmakta olan şirketler. Alırken iki satış seviyesi yazıyorum; beklenen getiri düştükçe kademeli satıyorum.</div></div>
-      <div class="pf-kart"><div class="pf-kart-k">Sınıf 3</div><div class="pf-kart-h">Tematik</div>
-        <div class="pf-kart-p">Bir temaya küçük ve kontrollü bir bahis. Portföyün en fazla %5'i; ekleme yalnızca önceden yazılmış bir şart gerçekleşirse.</div></div>
-      <div class="pf-kart"><div class="pf-kart-k">Bekleme</div><div class="pf-kart-h">Kalite listesi</div>
-        <div class="pf-kart-p">Henüz sahip olmadığım sağlam şirketler. Alım bantları önceden yazıldı; fiyat banda girdiğinde karar zaten verilmiş oluyor.</div></div>
-    </div>
+      <div class="pfs-classes">
+        <div class="pfs-cls" style="--c:var(--core)"><b>Çekirdek</b><span>Fiyat yüzünden satılmaz. Tek çıkış sebebi işin bozulması.</span></div>
+        <div class="pfs-cls" style="--c:var(--opp)"><b>Fırsat</b><span>Alırken iki satış kademesi yazılır, getiri düştükçe kademeli satılır.</span></div>
+        <div class="pfs-cls" style="--c:var(--them)"><b>Tematik</b><span>Portföyün en fazla %5'i. Ekleme yalnızca yazılı şartla.</span></div>
+        <div class="pfs-cls" style="--c:var(--qual)"><b>Kalite listesi</b><span>Henüz sahip olmadığım şirketler. Alım bantları önceden yazıldı.</span></div>
+      </div>
 
-    <div id="portfoyIcerik"><div class="pt-tez-skel">Portföy yükleniyor…</div></div>
+      <section class="pfs-sec" id="pfs-sec-core" style="--c:var(--core)">
+        <div class="pfs-sec-h"><span class="pfs-dot"></span><h2>Çekirdek</h2></div>
+        <p class="pfs-sec-s">Kalıcı bileşikleyiciler</p>
+        <div class="pfs-grid" id="pfs-core"><p class="pfs-bos">Yükleniyor…</p></div>
+      </section>
 
-    <div class="pt-foot">
-      <div class="pt-foot-l">&#169; Bar&#305;&#351; Investing &#183; Ara&#351;t&#305;rma &amp; bilgi ama&#231;l&#305;d&#305;r, yat&#305;r&#305;m tavsiyesi de&#287;ildir.</div>
-      <a class="pt-enter" data-route="/" href="/">&#8592; Ana Sayfa</a>
+      <section class="pfs-sec" id="pfs-sec-opp" style="--c:var(--opp)">
+        <div class="pfs-sec-h"><span class="pfs-dot"></span><h2>Fırsat</h2></div>
+        <p class="pfs-sec-s">Yeşil alım bandı, turuncu satış kademeleri. Uzaklıklar güncel fiyattan hesaplanır.</p>
+        <div class="pfs-grid" id="pfs-opp"></div>
+      </section>
+
+      <section class="pfs-sec" id="pfs-sec-them" style="--c:var(--them)">
+        <div class="pfs-sec-h"><span class="pfs-dot"></span><h2>Tematik</h2></div>
+        <p class="pfs-sec-s">Küçük ve kontrollü bahisler</p>
+        <div class="pfs-grid" id="pfs-them"></div>
+      </section>
+
+      <section class="pfs-sec" id="pfs-sec-qual" style="--c:var(--qual)">
+        <div class="pfs-sec-h"><span class="pfs-dot"></span><h2>Kalite listesi</h2></div>
+        <p class="pfs-sec-s">Banda en yakından en uzağa. Çizgili bantlar tahminidir; fiyat yaklaştıkça son sonuçlarla yeniden hesaplanır.</p>
+        <div class="pfs-grid" id="pfs-qual"></div>
+      </section>
+
+      <div class="pfs-foot">
+        <p>Ağırlık tavanları (fırsat %10, çekirdek %30, faktör kovası %40, Türkiye %10, sağlık %25) satış sebebi değildir, yalnızca yeni paranın nereye gideceğini belirler. Kırılma kriteri tetiklenirse fiyattan bağımsız olarak tam çıkış yapılır.</p>
+        <p>Fiyatlar gecikmeli olabilir. Yatırım tavsiyesi değildir.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -8846,145 +8955,243 @@ function garpAnalizAc(ticker) {
   }
 
   /* /haberler sayfası: tüm haberler */
-  /* ── PORTFÖY YAPISI (/portfoy) ────────────────────────────────────
-     Veri: GET /api/tez-admin?pub=1&entity=portfoy (yetkisiz). Swing ve
-     para alanları SUNUCUDA ayıklanıyor; burada yalnızca gelen çiziliyor.
-     Adet/maliyet/tutar/ağırlık sunucudan hiç gelmiyor. */
-  const PF_SINIF = [
-    ['cekirdek', 'Çekirdek',        'Kalıcı bileşikleyiciler · fiyat yüzünden kırpılmaz'],
-    ['firsat',   'Fırsat',          'Aktif yönetilir · iki kademeli satış'],
-    ['tematik',  'Tematik opsiyon', 'Portföyün en fazla %5\'i'],
-  ];
+  /* ── PORTFÖY YAPISI (/portfoy) — onaylı tasarım ───────────────────
+     Veri: GET /api/tez-admin?pub=1&entity=portfoy (yetkisiz). Swing,
+     adet, maliyet, tutar ve gerçek ağırlık SUNUCUDA ayıklanıyor; burada
+     yalnızca gelen çiziliyor. Kart düzeni portfoy.html'deki tasarımın
+     birebir karşılığı; sınıflar .pfs- önekli (bkz. CSS notu). */
   const PF_KOVA = { AI:'AI', saglik:'Sağlık', odeme_veri:'Ödeme / veri', turkiye:'Türkiye',
                     yazilim:'Yazılım', kritik_mineral:'Kritik mineraller', hizmet_sanayi:'Hizmet / sanayi' };
   const PF_ALT  = { yanlis_fiyatlama:'Yanlış fiyatlama', onarim:'Onarım hikâyesi', is_modeli_degisen:'İş modeli değişen' };
   const PF_BANT = { cekirdek:'Çekirdek bandında', olculu:'Ölçülü giriş bandında', izle:'İzle bandında' };
+  const PF_SINIF_VARS_TAVAN = { cekirdek: 30, firsat: 10, tematik: 5 };
   const PF_AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
-  function pfSayi(x, ond){ if (x == null || isNaN(x)) return '—'; return Number(x).toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond }); }
-  // Fiyat: tam sayıysa küsurat yazılmıyor ($455, ₺164), değilse en çok 2 hane
+  const pfSem = para => para === 'TRY' ? '₺' : '$';
   function pfFiyat(x, para){
     if (x == null || x === '' || isNaN(x)) return '—';
     const n = Number(x);
     const ond = (n >= 1000 || Number.isInteger(n)) ? 0 : 2;
-    return (para === 'TRY' ? '₺' : '$') + n.toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond });
+    return pfSem(para) + n.toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond });
   }
-  // İşaretli yüzde: +%45,7 / −%11,1 (eksi için gerçek eksi işareti)
+  // Tasarımın num(): 100 ve üstünde kuruşsuz (₺193,94 → ₺194), altında tek ondalık
+  function pfSeviye(x, para, sembolsuz){
+    if (x == null || x === '' || isNaN(x)) return '—';
+    const n = Number(x);
+    const s = n >= 100 ? Math.round(n).toLocaleString('tr-TR')
+      : (Math.round(n * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+    return (sembolsuz ? '' : pfSem(para)) + s;
+  }
+  function pfAralik(a, b, para){ return pfSeviye(a, para) + '–' + pfSeviye(b, para, true); }
+  // İşaretli uzaklık ondalıksız (+%19, −%11); işaretsiz kullanım tek ondalık
   function pfYuzde(x, isaret){
     if (x == null || isNaN(x)) return '—';
     const v = x * 100;
-    const s = !isaret ? '' : v > 0 ? '+' : v < 0 ? '−' : '';
-    return s + '%' + Math.abs(v).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+    if (!isaret) return '%' + v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+    const r = Math.round(v);
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + '%' + Math.abs(r).toLocaleString('tr-TR');
   }
   function pfTarih(d){
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
     return m ? `${+m[3]} ${PF_AYLAR[+m[2] - 1]} ${m[1]}` : '';
   }
-  function pfGuncel(d, onEk){
-    const t = pfTarih(d);
-    return (t || onEk) ? `<div class="pf-tarih">${onEk || ''}${t ? 'seviyeler güncellendi: ' + t : ''}</div>` : '';
-  }
-  /* Uzaklık iki tabloda aynı biçimde: işaretli yüzde ve altında
-     "güncel fiyattan". Fırsatta satış kademesine (+), kalite listesinde
-     izle bandına (−) kalan yol; ikisi de güncel fiyata oranla. */
-  function pfUzak(u){
-    return u == null ? '' : `<div class="pf-sayi">${pfYuzde(u, true)}</div><div class="pf-soluk" style="margin-top:0">güncel fiyattan</div>`;
-  }
-
-  function pfKademe(p, n){
+  // Kademe değeri: bant olarak girildiyse "₺164–165"
+  function pfKademeDeger(p, n){
     const s = p.seviye || {};
     const alt = n === 1 ? s.satis_1 : s.satis_2;
-    if (alt == null) {
-      // Hiç seviye yoksa hesaplanmamış demek; yalnızca 2. kademe boşsa (GARAN gibi tek bant) "—"
-      return (s.satis_1 == null && s.satis_2 == null)
-        ? '<span class="pf-hesap">Hesaplanacak</span>'
-        : '<span class="pf-soluk" style="margin:0">—</span>';
-    }
+    if (alt == null) return null;
     const ust = n === 1 ? s.satis_1_ust : null;
-    const deger = (ust != null && ust !== alt)
-      ? pfFiyat(alt, p.para) + '–' + pfFiyat(ust, p.para).slice(1)
-      : pfFiyat(alt, p.para);
-    return `<div><div class="pf-sayi">${deger}</div>${pfUzak(n === 1 ? p.uzaklik_1 : p.uzaklik_2)}</div>`;
+    return (ust != null && ust !== alt) ? pfAralik(alt, ust, p.para) : pfSeviye(alt, p.para);
+  }
+  // Alım bölgeleri: tam / ölçülü / izle üst sınırlarından
+  function pfAlimBolge(p){
+    const s = p.seviye || {}, b = [];
+    if (s.alim_tam_ust != null) b.push({ to: s.alim_tam_ust });
+    if (s.alim_tam_ust != null && s.alim_olculu_ust != null) b.push({ from: s.alim_tam_ust, to: s.alim_olculu_ust });
+    if (s.alim_olculu_ust != null && s.alim_izle_ust != null) b.push({ from: s.alim_olculu_ust, to: s.alim_izle_ust });
+    return b;
+  }
+  function pfAlimBandi(p){
+    const s = p.seviye || {};
+    if (s.alim_tam_ust == null) return '';
+    const b = [`≤ ${pfSeviye(s.alim_tam_ust, p.para)} tam`];
+    if (s.alim_olculu_ust != null) b.push(`${pfAralik(s.alim_tam_ust, s.alim_olculu_ust, p.para)} ölçülü`);
+    if (s.alim_izle_ust != null && s.alim_olculu_ust != null) b.push(`${pfAralik(s.alim_olculu_ust, s.alim_izle_ust, p.para)} izle`);
+    return b.join(' · ');
   }
 
-  function pfDurum(p){
-    const sv = p.sinif_veri || {};
-    const par = [];
-    if (p.durum_metni) par.push(`<div>${esc(p.durum_metni)}</div>`);
-    if (sv.donduruldu) par.push(`<span class="pf-rozet vurgu">Donduruldu</span>${sv.donduruldu_not ? `<div class="pf-soluk">${esc(sv.donduruldu_not)}</div>` : ''}`);
-    if (!par.length) par.push('<div class="pf-soluk" style="margin:0">Aktif</div>');
-    if (sv.kirpma_kurali) par.push(`<div class="pf-soluk">${esc(sv.kirpma_kurali)}</div>`);
-    const k = Array.isArray(sv.kontroller) ? sv.kontroller.filter(Boolean) : [];
-    if (k.length) par.push(`<div class="pf-soluk">Kontrol: ${k.map(esc).join(' · ')}</div>`);
-    return `<div>${par.join('')}</div>`;
+  /* ── Kart parçaları (tasarımdaki logo/head/ruler/details) ── */
+  // Logo: logo_url (Supabase'e yüklenen) → sitenin logo ucu → baş harf
+  const pfsLogoUc = tk => '/api/logo?ticker=' + encodeURIComponent(tk) + '&sz=128';
+  window.__pfsLogoHata = function(img){
+    const yedek = img.getAttribute('data-yedek');
+    if (yedek) { img.removeAttribute('data-yedek'); img.src = yedek; return; }
+    const k = img.parentNode;
+    k.classList.add('ph');
+    k.textContent = img.getAttribute('data-ilk') || '';
+  };
+  function pfsLogo(d){
+    const ilk = esc(String(d.ticker || '?').charAt(0));
+    const src = d.logo_url || pfsLogoUc(d.ticker);
+    const yedek = d.logo_url ? ` data-yedek="${esc(pfsLogoUc(d.ticker))}"` : '';
+    return `<div class="pfs-logo"><img src="${esc(src)}"${yedek} data-ilk="${ilk}" alt="${esc(d.ticker)} logosu" width="36" height="36" loading="lazy" decoding="async" onerror="__pfsLogoHata(this)"></div>`;
+  }
+  function pfsHead(d, meta, para){
+    const tk = d.tez_id
+      ? `<a class="pfs-tk" data-route="/tez/${d.tez_id}" href="/tez/${d.tez_id}">${esc(d.ticker)}</a>`
+      : `<span class="pfs-tk">${esc(d.ticker)}</span>`;
+    return `<div class="pfs-top">${pfsLogo(d)}<div class="pfs-id">${tk}<div class="pfs-meta">${meta}</div></div><div class="pfs-px">${d.fiyat != null ? pfSeviye(d.fiyat, para) : '—'}</div></div>`;
+  }
+  function pfsRuler(lo, hi, zones, px){
+    const x = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+    const h = zones.map(z => {
+      const a = x(z.from ?? lo), b = x(z.to ?? hi);
+      return `<div class="pfs-z ${z.cls}${(z.to ?? hi) >= hi ? ' end' : ''}" style="left:${a}%;width:${b - a}%"></div>`;
+    }).join('');
+    return `<div class="pfs-rl">${h}${px != null ? `<div class="pfs-pin" style="left:${x(px)}%" title="Fiyat"></div>` : ''}</div>`;
+  }
+  // rows: [başlık, HTML] — değerler çağıran tarafından kaçırılmış olmalı
+  function pfsDetay(rows){
+    const r = rows.filter(x => x && x[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+    return r ? `<details><summary>Detay</summary><dl class="pfs-dl">${r}</dl></details>` : '';
+  }
+  const pfsTez = d => d.tez_id ? `<a data-route="/tez/${d.tez_id}" href="/tez/${d.tez_id}">Tezi oku →</a>` : null;
+  const pfsYuzdeAd = v => '%' + String(v).replace('.', ',');
+  function pfsTavan(d){
+    const sv = d.sinif_veri || {};
+    const t = (sv.tavan != null && sv.tavan !== '') ? Number(sv.tavan) : PF_SINIF_VARS_TAVAN[d.sinif];
+    return t != null && !isNaN(t) ? pfsYuzdeAd(t) : null;
+  }
+  // Durum hapı: admin'de girilen etiket/ton, yoksa dondurma bilgisinden
+  function pfsHap(d, varsEtiket, varsTon){
+    const sv = d.sinif_veri || {};
+    const et = sv.durum_etiketi || (sv.donduruldu ? 'Donduruldu' : varsEtiket);
+    const ton = sv.durum_tonu || (sv.donduruldu ? 'wait' : varsTon);
+    return `<span class="pfs-pill ${esc(ton)}">${esc(et)}</span>`;
+  }
+  const pfsKontrol = d => {
+    const k = ((d.sinif_veri || {}).kontroller || []).filter(Boolean);
+    return k.length ? k.map(esc).join('<br>') : null;
+  };
+  const pfsGuncel = d => d.seviye_guncelleme ? pfTarih(d.seviye_guncelleme) : '—';
+  const pfsMeta = d => esc(d.piyasa) + ((PF_KOVA[d.kova] || d.kova) ? ' · ' + esc(PF_KOVA[d.kova] || d.kova) : '');
+
+  function pfsCekirdek(d){
+    return `<article class="pfs-card" style="--c:var(--core)">
+      ${pfsHead(d, pfsMeta(d), d.para)}
+      <div class="pfs-band">Fiyat yüzünden satılmaz. Tek çıkış sebebi işin bozulması.</div>
+      <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Taşınıyor', 'on')}</div>
+      ${pfsDetay([['Not', d.aciklama ? esc(d.aciklama) : null], ['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)], ['Tez', pfsTez(d)]])}
+    </article>`;
   }
 
-  function pfSatir(p, sinif){
-    const sv = p.sinif_veri || {};
-    const alt = PF_ALT[p.alt_tip] ? `<div class="pf-soluk">${esc(PF_ALT[p.alt_tip])}</div>` : '';
-    const kur = !p.kur_bazli ? ''
-      : `<div class="pf-soluk">${p.kur_canli ? 'Dolar bazlı bant · TL karşılığı güncel kurla' : esc((p.kur_ref_tarih || 'Kayıtlı') + ' kuruyla')}; kur yükseldikçe seviyeler yukarı kayar</div>`;
-    const tez = p.tez_id ? `<a class="pf-tez" data-route="/tez/${p.tez_id}" href="/tez/${p.tez_id}">Tezi oku →</a>` : '<span class="pf-soluk">—</span>';
-    return `<tr>
-      <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(p.ticker)}</span> <span class="pf-rozet">${esc(p.piyasa)}</span>${alt}${kur}${pfGuncel(p.seviye_guncelleme)}</div></td>
-      <td data-l="Kova">${esc(PF_KOVA[p.kova] || p.kova || '—')}</td>
-      <td data-l="Fiyat" class="pf-sayi">${pfFiyat(p.fiyat, p.para)}</td>
-      ${sinif === 'firsat' ? `<td data-l="1. kademe (getiri %9)">${pfKademe(p, 1)}</td><td data-l="2. kademe (getiri %6)">${pfKademe(p, 2)}</td>` : ''}
-      ${sinif === 'tematik' ? `<td data-l="Tavan" class="pf-sayi">${sv.tavan != null && sv.tavan !== '' ? '%' + esc(String(sv.tavan).replace('.', ',')) : '—'}</td>` : ''}
-      <td data-l="Durum">${pfDurum(p)}</td>
-      <td data-l="Tez">${tez}</td>
-    </tr>`;
+  function pfsFirsat(d){
+    const s = d.seviye || {}, para = d.para;
+    let mid, lv;
+    if (s.satis_1 != null) {
+      const buy = pfAlimBolge(d);
+      const k1 = s.satis_1, k2 = s.satis_2, k1b = s.satis_1_ust;
+      const pts = [d.fiyat, k1, k2 || k1b || k1].concat(buy.map(z => z.to)).filter(v => v != null);
+      const lo = Math.min(...pts) * 0.85, hi = Math.max(...pts) * 1.08;
+      const tones = ['b1', 'b2', 'b3'];
+      const zones = buy.map((z, i) => ({ from: z.from, to: z.to, cls: tones[i] }));
+      zones.push({ from: k1, to: k2 || null, cls: 's1' });
+      if (k2) zones.push({ from: k2, to: null, cls: 's2' });
+      mid = pfsRuler(lo, hi, zones, d.fiyat);
+      lv = `<i>1. kademe</i> <b>${pfKademeDeger(d, 1)}</b>${d.uzaklik_1 != null ? ` <i>· ${pfYuzde(d.uzaklik_1, true)}</i>` : ''}`;
+    } else {
+      mid = `<div class="pfs-band">Satış kademeleri hesaplanacak.</div>`;
+      lv = `<i>Kademeler</i> <b>Hesaplanacak</b>`;
+    }
+    const buy = pfAlimBolge(d);
+    return `<article class="pfs-card" style="--c:var(--opp)">
+      ${pfsHead(d, pfsMeta(d), para)}
+      ${mid}
+      <div class="pfs-row"><span class="pfs-lv">${lv}</span>${pfsHap(d, 'Aktif', 'on')}</div>
+      ${pfsDetay([
+        ['2. kademe', s.satis_2 != null ? `${pfKademeDeger(d, 2)}${d.uzaklik_2 != null ? ' · ' + pfYuzde(d.uzaklik_2, true) : ''}` : (s.satis_1 != null ? '—' : null)],
+        ['Alım bandı', buy.length ? buy.map(z => z.from != null ? `${pfSeviye(z.from, para, true)}–${pfSeviye(z.to, para, true)}` : `${pfSeviye(z.to, para, true)} altı`).join(' · ') : null],
+        ['Azami ağırlık', pfsTavan(d)],
+        ['Not', d.aciklama ? esc(d.aciklama) : null],
+        ['Kontrol', pfsKontrol(d)],
+        ['Güncellendi', pfsGuncel(d)],
+        ['Tez', pfsTez(d)],
+      ])}
+    </article>`;
+  }
+
+  function pfsTematik(d){
+    const sv = d.sinif_veri || {};
+    const not = d.aciklama || sv.ekleme_sarti || '';
+    return `<article class="pfs-card" style="--c:var(--them)">
+      ${pfsHead(d, pfsMeta(d), d.para)}
+      ${not ? `<div class="pfs-band">${esc(not)}</div>` : ''}
+      <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Aktif', 'on')}</div>
+      ${pfsDetay([['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)], ['Tez', pfsTez(d)]])}
+    </article>`;
+  }
+
+  function pfsKalite(d){
+    const para = d.piyasa === 'BIST' ? 'TRY' : 'USD';
+    const c = d.cekirdek_ust, o = d.olculu_ust, i = d.izle_ust;
+    const est = d.bant_durumu !== 'teyitli';
+    const e = est ? ' est' : '';
+    let mid = '';
+    if (c != null && o != null && i != null) {
+      const lo = c * 0.8, hi = Math.max(d.fiyat || 0, i) * 1.06;
+      mid = pfsRuler(lo, hi, [{ to: c, cls: 'b1' + e }, { from: c, to: o, cls: 'b2' + e }, { from: o, to: i, cls: 'b3' + e }], d.fiyat);
+    }
+    const izleAlt = d.izle_alt ?? o, olcAlt = d.olculu_alt ?? c;
+    const uzak = (d.fiyat && i) ? ` <i>· ${pfYuzde(i / d.fiyat - 1, true)}</i>` : '';
+    const hap = d.yeniden_hesapla ? '<span class="pfs-pill wait">Yeniden hesaplanıyor</span>'
+      : `<span class="pfs-pill ${est ? 'wait' : 'ok'}">${est ? 'Tahmini' : 'Teyitli'}</span>`;
+    const not = [d.kova_tek ? 'Kovadan tek pozisyon' : null, d.aciklama || null].filter(Boolean).join(' · ');
+    return `<article class="pfs-card" style="--c:var(--qual)">
+      ${pfsHead(d, esc(PF_KOVA[d.kova] || d.kova || ''), para)}
+      ${mid}
+      <div class="pfs-row"><span class="pfs-lv"><i>İzle bandı</i> <b>${pfAralik(izleAlt, i, para)}</b>${uzak}</span>${hap}</div>
+      ${pfsDetay([
+        ['Ölçülü giriş', pfAralik(olcAlt, o, para)],
+        ['Çekirdek', `${pfSeviye(c, para, true)} altı`],
+        ['Azami ağırlık', d.tavan != null && d.tavan !== '' ? pfsYuzdeAd(d.tavan) : null],
+        ['Not', not ? esc(not) : null],
+        ['Güncellendi', d.seviye_guncelleme ? pfTarih(d.seviye_guncelleme) : null],
+      ])}
+    </article>`;
+  }
+
+  // Kartlar ızgarada sırayla gelsin (CSS: animation-delay = --i × 55ms)
+  function pfsSiraVer(id){
+    document.querySelectorAll('#' + id + ' .pfs-card').forEach((k, i) => k.style.setProperty('--i', Math.min(i, 8)));
   }
 
   async function loadPortfoyPage(){
-    const kok = document.getElementById('portfoyIcerik');
+    const kok = document.getElementById('pfs-core');
     if (!kok) return;
     let d;
     try { d = await portfoyVerisiAl(); }
     catch (e) {
-      kok.innerHTML = '<div class="pt-tez-skel">Portföy şu an yüklenemedi.</div>';
+      kok.innerHTML = '<p class="pfs-bos">Portföy şu an yüklenemedi.</p>';
       return;
     }
     const poz = d.pozisyonlar || [];
-    let html = '';
-    for (const [sinif, ad, aciklama] of PF_SINIF) {
+    const doldur = (sinif, id, ciz) => {
       const liste = poz.filter(p => p.sinif === sinif);
-      if (!liste.length) continue;
-      html += `<div class="pf-bolum"><h2>${esc(ad)}</h2><span>${esc(aciklama)}</span></div>
-        <div class="pf-tablo-sar"><table class="pf-tablo"><thead><tr>
-          <th>Hisse</th><th>Kova</th><th>Fiyat</th>
-          ${sinif === 'firsat' ? '<th>1. kademe (getiri %9)</th><th>2. kademe (getiri %6)</th>' : ''}
-          ${sinif === 'tematik' ? '<th>Tavan</th>' : ''}
-          <th>Durum</th><th>Tez</th></tr></thead><tbody>${liste.map(p => pfSatir(p, sinif)).join('')}</tbody></table></div>`;
-    }
+      document.getElementById(id).innerHTML = liste.map(ciz).join('');
+      pfsSiraVer(id);
+      document.getElementById('pfs-sec-' + id.slice(4)).style.display = liste.length ? '' : 'none';
+    };
+    doldur('cekirdek', 'pfs-core', pfsCekirdek);
+    doldur('firsat',   'pfs-opp',  pfsFirsat);
+    doldur('tematik',  'pfs-them', pfsTematik);
 
-    const kal = d.kalite || [];
-    if (kal.length) {
-      html += `<div class="pf-bolum"><h2>Kalite listesi</h2><span>Henüz sahip olmadığım şirketler · banda en yakından en uzağa</span></div>
-        <p class="pf-aciklama">Bantlar bugünkü verilerle yapılmış tahmini hesaplardır. Fiyat banda yaklaştıkça şirketin son sonuçlarıyla yeniden hesaplanır ve değişebilir.</p>
-        <div class="pf-tablo-sar"><table class="pf-tablo"><thead><tr>
-          <th>Hisse</th><th>Kova</th><th>Fiyat</th><th>İzle</th><th>Ölçülü giriş</th><th>Çekirdek</th><th>İzle bandına</th>
-        </tr></thead><tbody>${kal.map(k => {
-          const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
-          const f = x => pfFiyat(x, para);
-          const teyitli = k.bant_durumu === 'teyitli';
-          let durum = PF_BANT[k.bant] ? `<span class="pf-rozet vurgu">${PF_BANT[k.bant]}</span>`
-            : (k.banda_uzaklik != null ? pfUzak(-k.banda_uzaklik) : '<span class="pf-soluk" style="margin:0">—</span>');
-          if (k.yeniden_hesapla) durum += `<div class="pf-soluk" style="color:var(--accent);opacity:1">${k.bant === 'ustunde' ? 'Banda yaklaşıyor · yeniden hesaplanıyor' : 'Yeniden hesaplanıyor'}</div>`;
-          const rozet = `<span class="pf-rozet ${teyitli ? 'teyitli' : 'tahmini'}">${teyitli ? 'teyitli' : 'tahmini'}</span> `;
-          return `<tr class="${teyitli ? '' : 'pf-tahmini'}">
-            <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(k.ticker)}</span>${k.kova_tek ? '<div class="pf-soluk">Kovadan tek pozisyon</div>' : ''}${pfGuncel(k.seviye_guncelleme, rozet)}</div></td>
-            <td data-l="Kova">${esc(PF_KOVA[k.kova] || k.kova || '—')}</td>
-            <td data-l="Fiyat" class="pf-sayi">${f(k.fiyat)}</td>
-            <td data-l="İzle" class="pf-sayi"><span class="pf-bant">${f(k.izle_alt)}–${f(k.izle_ust)}</span></td>
-            <td data-l="Ölçülü giriş" class="pf-sayi"><span class="pf-bant">${f(k.olculu_alt)}–${f(k.olculu_ust)}</span></td>
-            <td data-l="Çekirdek" class="pf-sayi"><span class="pf-bant">≤ ${f(k.cekirdek_ust)}</span></td>
-            <td data-l="İzle bandına"><div>${durum}</div></td>
-          </tr>`; }).join('')}</tbody></table></div>`;
-    }
-
-    html += `<p class="pf-not">Ağırlık tavanları (fırsat %10 — bazı pozisyonlarda daha düşük —, çekirdek %30, faktör kovası %40, Türkiye %10, sağlık %25) satış sebebi değil; yalnızca yeni paranın nereye gideceğini belirliyor. Kırılma kriteri tetiklenirse fiyattan bağımsız olarak tam çıkış yapılıyor. Fiyatlar gecikmeli olabilir. Yatırım tavsiyesi değildir.</p>`;
-    kok.innerHTML = html || '<div class="pt-tez-skel">Henüz pozisyon yok.</div>';
+    // Kalite: banda en yakından en uzağa (izle üst / fiyat − 1, büyükten küçüğe)
+    const kal = (d.kalite || []).slice();
+    kal.forEach(k => { k._uzak = (k.fiyat && k.izle_ust) ? k.izle_ust / k.fiyat - 1 : -9; });
+    kal.sort((a, b) => b._uzak - a._uzak);
+    document.getElementById('pfs-qual').innerHTML = kal.map(pfsKalite).join('');
+    pfsSiraVer('pfs-qual');
+    document.getElementById('pfs-sec-qual').style.display = kal.length ? '' : 'none';
   }
 
   /* Portföy verisi tek istekte: /portfoy sayfası ve tez sayfasındaki kutu
@@ -9040,34 +9247,35 @@ function garpAnalizAc(ticker) {
       if (p.sinif === 'firsat') {
         if (s.satis_1 == null && s.satis_2 == null) satir.push(['Satış kademeleri', 'Hesaplanacak']);
         if (s.satis_1 != null) {
-          const d = (s.satis_1_ust != null && s.satis_1_ust !== s.satis_1) ? f(s.satis_1) + '–' + f(s.satis_1_ust).slice(1) : f(s.satis_1);
-          satir.push(['1. kademe (getiri %9)', d + (p.uzaklik_1 != null ? ` <i>${pfYuzde(p.uzaklik_1, true)} güncel fiyattan</i>` : '')]);
+          satir.push(['1. kademe (getiri %9)', pfKademeDeger(p, 1) + (p.uzaklik_1 != null ? ` <i>${pfYuzde(p.uzaklik_1, true)}</i>` : '')]);
         }
-        if (s.satis_2 != null) satir.push(['2. kademe (getiri %6)', f(s.satis_2) + (p.uzaklik_2 != null ? ` <i>${pfYuzde(p.uzaklik_2, true)} güncel fiyattan</i>` : '')]);
-        if (s.alim_tam_ust != null) {
-          const b = [`≤ ${f(s.alim_tam_ust)} tam`];
-          if (s.alim_olculu_ust != null) b.push(`${f(s.alim_tam_ust)}–${f(s.alim_olculu_ust).slice(1)} ölçülü`);
-          if (s.alim_izle_ust != null && s.alim_olculu_ust != null) b.push(`${f(s.alim_olculu_ust)}–${f(s.alim_izle_ust).slice(1)} izle`);
-          satir.push(['Alım bandı', b.join(' · ')]);
-        }
+        if (s.satis_2 != null) satir.push(['2. kademe (getiri %6)', pfKademeDeger(p, 2) + (p.uzaklik_2 != null ? ` <i>${pfYuzde(p.uzaklik_2, true)}</i>` : '')]);
+        if (pfAlimBandi(p)) satir.push(['Alım bandı', esc(pfAlimBandi(p))]);
       }
       const n = [];
-      if (p.durum_metni) n.push(p.durum_metni + '.');
-      if (sv.donduruldu) n.push('Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.');
-      if (sv.kirpma_kurali) n.push(sv.kirpma_kurali + '.');
-      if (!n.length && p.sinif === 'cekirdek') n.push('Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.');
-      if (sv.tavan_gerekce) n.push('Tavan: ' + sv.tavan_gerekce + '.');
-      if (p.kur_bazli) n.push('Seviyeler dolar bazlı; TL karşılığı ' + (p.kur_canli ? 'güncel kurla' : (p.kur_ref_tarih || 'kayıtlı') + ' kuruyla') + ' hesaplanıyor.');
+      if (p.aciklama) {
+        // Portföy sayfasındaki kartın notu: durum hapı + not, aynı dille
+        const et = sv.durum_etiketi || (sv.donduruldu ? 'Donduruldu' : (p.sinif === 'cekirdek' ? 'Taşınıyor' : 'Aktif'));
+        n.push(et + '.', p.aciklama + '.');
+      } else {
+        if (p.durum_metni) n.push(p.durum_metni + '.');
+        if (sv.donduruldu) n.push('Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.');
+        if (sv.kirpma_kurali) n.push(sv.kirpma_kurali + '.');
+        if (!n.length && p.sinif === 'cekirdek') n.push('Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.');
+        if (sv.tavan_gerekce) n.push('Tavan: ' + sv.tavan_gerekce + '.');
+        if (p.kur_bazli) n.push('Seviyeler dolar bazlı; TL karşılığı ' + (p.kur_canli ? 'güncel kurla' : (p.kur_ref_tarih || 'kayıtlı') + ' kuruyla') + ' hesaplanıyor.');
+      }
+      if (p.uzaklik_1 != null || p.uzaklik_2 != null) n.push('Uzaklıklar güncel fiyattan.');
       n.push('Sınır aşılırsa satış yapılmaz, yalnızca yeni para buraya gitmez.');
       not = n.join(' ').replace(/\.\./g, '.');
     } else if (k) {
       const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
       const f = x => pfFiyat(x, para);
       baslik = `${esc(tk)} kalite listesinde: <b>henüz sahip değilim</b>`;
-      satir.push(['İzle bandı', f(k.izle_alt) + '–' + f(k.izle_ust)]);
-      satir.push(['Çekirdek bandı', '≤ ' + f(k.cekirdek_ust)]);
+      satir.push(['Çekirdek bandı', '≤ ' + pfSeviye(k.cekirdek_ust, para)]);
       if (PF_BANT[k.bant]) satir.push(['Durum', PF_BANT[k.bant]]);
       else if (k.banda_uzaklik != null) satir.push(['İzle bandına', pfYuzde(-k.banda_uzaklik, true) + ' <i>güncel fiyattan</i>']);
+      satir.unshift(['İzle bandı', pfAralik(k.izle_alt, k.izle_ust, k.piyasa === 'BIST' ? 'TRY' : 'USD')]);
       satir.push(['Bant', (k.bant_durumu === 'teyitli' ? 'teyitli' : 'tahmini') + (k.seviye_guncelleme ? ' · ' + pfTarih(k.seviye_guncelleme) : '')]);
       not = (k.yeniden_hesapla ? 'Banda yaklaşıyor · yeniden hesaplanıyor. ' : '')
         + 'Bantlar bugünkü verilerle yapılmış tahmini hesaplardır; fiyat banda yaklaştıkça şirketin son sonuçlarıyla yeniden hesaplanır.';
