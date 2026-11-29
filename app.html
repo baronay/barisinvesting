@@ -8993,8 +8993,11 @@ function garpAnalizAc(ticker) {
       else if (k.banda_uzaklik != null) satir.push(['Banda uzaklık', '−' + pfYuzde(k.banda_uzaklik)]);
       not = 'Alım bantları önceden yazıldı; fiyat banda girerse karar zaten verilmiş oluyor.';
     } else {
-      baslik = `${esc(tk)} şu an portföyde <b>değil</b>`;
-      not = 'Pozisyon açılırsa sınıfına göre ağırlık sınırı fırsatta %10, çekirdekte %30, tematik bahiste %5.';
+      // Tabloda yoksa "portföyde değil" demiyoruz: tablo eksik girilmiş
+      // olabilir (NVDA tezi yayındayken tabloda yoktu, kutu yanlış
+      // bilgi verdi). Bilmediğimiz şeyi iddia etmek yerine kutu çıkmıyor.
+      el.remove();
+      return;
     }
 
     el.innerHTML = `
