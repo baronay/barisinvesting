@@ -2307,6 +2307,8 @@ body.route-portfoy  #portfoyRoot{display:block;}
 #portfoyRoot .pfs-card:hover{transform:translateY(-3px);border-color:var(--line-h);background:var(--card2);box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 0 1px rgba(194,173,132,.06)}
 #portfoyRoot .pfs-card:hover::after{opacity:1}
 #portfoyRoot .pfs-card > *{position:relative;z-index:1}
+#portfoyRoot .pfs-card.pfs-hedef{animation:pfsHedef 2.4s ease-out 1}
+@keyframes pfsHedef{0%,35%{border-color:rgba(194,173,132,.7);box-shadow:0 0 0 1px rgba(194,173,132,.45),0 0 32px rgba(194,173,132,.28)}100%{border-color:var(--line);box-shadow:none}}
 #portfoyRoot .pfs-top{display:flex;align-items:center;gap:12px}
 /* Logo kutusu: yatay yazı logoları (VISA, AbbVie) sığsın diye geniş; krem zemin
    koyu logoları da okunur tutuyor */
@@ -2339,7 +2341,7 @@ body.route-portfoy  #portfoyRoot{display:block;}
 #portfoyRoot .pfs-lv b{font-family:var(--font-mono);color:var(--cream);font-weight:500}
 #portfoyRoot .pfs-lv i{font-style:normal;color:var(--muted)}
 /* hap — sitenin .ptz-sig rozeti */
-#portfoyRoot .pfs-pill{flex:none;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid var(--portal-border-s);color:var(--cream2);background:transparent;white-space:nowrap}
+#portfoyRoot .pfs-pill{flex:none;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:3px 9px;border-radius:999px;border:1px solid var(--portal-border-s);color:var(--cream2);background:transparent;white-space:nowrap}
 #portfoyRoot .pfs-pill.on{color:#10B981;border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08);box-shadow:0 0 12px rgba(16,185,129,.12)}
 #portfoyRoot .pfs-pill.wait{color:#9CA3AF;border-color:rgba(156,163,175,.3)}
 #portfoyRoot .pfs-pill.half{color:var(--accent);border-color:rgba(194,173,132,.45);background:var(--accent-dim);box-shadow:0 0 12px rgba(194,173,132,.14)}
@@ -2347,7 +2349,7 @@ body.route-portfoy  #portfoyRoot{display:block;}
 
 /* detay */
 #portfoyRoot .pfs-card details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-#portfoyRoot .pfs-card summary{list-style:none;cursor:pointer;color:var(--muted);font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;user-select:none;transition:color .2s}
+#portfoyRoot .pfs-card summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;user-select:none;transition:color .2s}
 #portfoyRoot .pfs-card summary:hover,#portfoyRoot .pfs-card details[open] summary{color:var(--accent)}
 #portfoyRoot .pfs-card summary::-webkit-details-marker{display:none}
 #portfoyRoot .pfs-card summary::after{content:"▾";font-size:10px;transition:transform .2s}
@@ -3789,20 +3791,10 @@ body{overflow-x:hidden;max-width:100vw;}
 .tzo-term-s{font-family:var(--font-mono);font-size:10.5px;color:var(--cream2);opacity:.75;line-height:1.5;}
 .tzo-term-b{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid rgba(194,173,132,.38);border-radius:6px;background:var(--accent-dim);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;}
 .tzo-term:hover .tzo-term-b{background:var(--accent);border-color:var(--accent);color:#090A0F;}
-/* Tezin portföydeki yeri — makalenin üstünde, terminal kutusunun eski yerinde */
-.tzp{margin:16px 0 4px;padding:13px 18px 14px;border:1px solid var(--portal-border);border-left:2px solid var(--accent);border-radius:10px;background:linear-gradient(120deg,rgba(194,173,132,.07),transparent 65%);}
-.tzp-ust{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px;}
-.tzp-k{font-family:var(--font-mono);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);}
-.tzp-a{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;text-decoration:none;}
-.tzp-a:hover{opacity:.8;}
-.tzp-t{font-size:14px;line-height:1.45;color:var(--cream);}
-.tzp-t b{font-weight:700;}
-.tzp:not(.hazir) .tzp-t{opacity:.5;}
-.tzp-s{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:9px;font-family:var(--font-mono);font-size:11px;color:var(--cream);}
-.tzp-s span{display:inline-flex;align-items:baseline;gap:7px;}
-.tzp-s b{font-weight:400;font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cream2);opacity:.65;}
-.tzp-s i{font-style:normal;color:var(--cream2);opacity:.75;}
-.tzp-n{margin-top:8px;font-size:12px;line-height:1.55;color:var(--cream2);opacity:.8;}
+/* Künyedeki "SINIF Fırsat →" — /portfoy'daki karta çapayla gider */
+a.tzk-pf{color:var(--cream);text-decoration:none;cursor:pointer;transition:color .2s;}
+a.tzk-pf:hover{color:var(--accent);}
+a.tzk-pf:hover b{opacity:1;color:var(--accent);}
 @media(max-width:620px){
   .tzo-term{flex-direction:column;align-items:stretch;gap:12px;}
   .tzo-term-b{justify-content:center;}
@@ -7741,7 +7733,7 @@ function garpAnalizAc(ticker) {
     document.body.classList.toggle('route-portfoy',  view==='portfoy');
     document.title = TITLE[view] || TITLE.portal;
     const norm = view==='terminal' ? '/terminal' : view==='tezler' ? '/tezler' : view==='arastirmalar' ? '/arastirmalar' : view==='haberler' ? '/haberler' : view==='portfoy' ? '/portfoy' : ('/tez/'+tezMatch[1]);
-    if (replace) history.replaceState({route:norm}, '', norm + (location.search||''));
+    if (replace) history.replaceState({route:norm}, '', norm + (location.search||'') + (location.hash||''));
     // Tezin alt abonelik çubuğu body'de duruyor; sayfa değişince onunla
     // birlikte kalıyordu (tezden /portfoy'a geçince altta açık kalıyordu).
     // Yeni tezde %75 okununca yeniden açılıyor.
@@ -7769,9 +7761,11 @@ function garpAnalizAc(ticker) {
   }
 
   function navigate(path){
-    if (location.pathname === path){ applyRoute(path,false); return; }
-    history.pushState({route:path}, '', path);
-    applyRoute(path,false);
+    // Çapa (/portfoy#nvda): rota eşleşmesi çapasız yolla, adres çubuğunda çapa kalsın
+    const [yol, capa] = String(path).split('#');
+    if (location.pathname === yol && !capa){ applyRoute(yol,false); return; }
+    history.pushState({route:yol}, '', yol + (capa ? '#' + capa : ''));
+    applyRoute(yol,false);
   }
   window.goTerminal = function(){ navigate('/terminal'); };
   window.goPortal   = function(){ location.href = '/'; };
@@ -8675,7 +8669,6 @@ function garpAnalizAc(ticker) {
         <h1 class="tzo-title">${esc(tez.baslik)}</h1>
         ${tez.ozet ? `<p class="tzo-lede">${esc(tez.ozet)}</p>` : ''}
         ${kat==='tez' ? kunyeHTML(tez, guncellemeler) : ''}
-        ${tez.ticker ? `<div class="tzp" id="tzoPortfoy"><div class="tzp-ust"><span class="tzp-k">◈ Portföydeki yeri</span></div><div class="tzp-t">${esc(tez.ticker)} için portföy bilgisi yükleniyor…</div></div>` : ''}
 
         ${tezPanelleriHTML(guncellemeler, tarih, icerik, govdeAd)}
 
@@ -8690,7 +8683,7 @@ function garpAnalizAc(ticker) {
       tablolariHazirla(art);
       kunyeGetiri(tez);
       abonelikKur(tez, kat);
-      if (tez.ticker) tezPortfoyKutusu(tez, id);
+      if (kat === 'tez' && tez.ticker) tezSinifKunye(tez, id);
 
     }catch(e){
       if (_tzoLast === id) art.innerHTML = '<div class="pt-tez-skel" style="color:var(--danger)">İçerik yüklenemedi.</div>';
@@ -9011,30 +9004,27 @@ function garpAnalizAc(ticker) {
     if (s.alim_olculu_ust != null && s.alim_izle_ust != null) b.push({ from: s.alim_olculu_ust, to: s.alim_izle_ust });
     return b;
   }
-  function pfAlimBandi(p){
-    const s = p.seviye || {};
-    if (s.alim_tam_ust == null) return '';
-    const b = [`≤ ${pfSeviye(s.alim_tam_ust, p.para)} tam`];
-    if (s.alim_olculu_ust != null) b.push(`${pfAralik(s.alim_tam_ust, s.alim_olculu_ust, p.para)} ölçülü`);
-    if (s.alim_izle_ust != null && s.alim_olculu_ust != null) b.push(`${pfAralik(s.alim_olculu_ust, s.alim_izle_ust, p.para)} izle`);
-    return b.join(' · ');
-  }
 
   /* ── Kart parçaları (tasarımdaki logo/head/ruler/details) ── */
-  // Logo: logo_url (Supabase'e yüklenen) → sitenin logo ucu → baş harf
+  // Kart çapası: /portfoy#nvda
+  function pfsCapa(tk){ return String(tk || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+  /* Logo zinciri: logo_url (admin'den yüklenen) → /logolar/*.png (logolar.zip,
+     repoda) → sitenin logo ucu → baş harf. Biri yüklenmezse sıradaki deneniyor. */
+  const PFS_YEREL_LOGO = new Set(['MSFT', 'NVDA', 'UNH', 'NOW', 'AVGO', 'GARAN']);
   const pfsLogoUc = tk => '/api/logo?ticker=' + encodeURIComponent(tk) + '&sz=128';
   window.__pfsLogoHata = function(img){
-    const yedek = img.getAttribute('data-yedek');
-    if (yedek) { img.removeAttribute('data-yedek'); img.src = yedek; return; }
+    const sira = (img.getAttribute('data-yedek') || '').split('|').filter(Boolean);
+    if (sira.length) { img.setAttribute('data-yedek', sira.slice(1).join('|')); img.src = sira[0]; return; }
     const k = img.parentNode;
     k.classList.add('ph');
     k.textContent = img.getAttribute('data-ilk') || '';
   };
   function pfsLogo(d){
-    const ilk = esc(String(d.ticker || '?').charAt(0));
-    const src = d.logo_url || pfsLogoUc(d.ticker);
-    const yedek = d.logo_url ? ` data-yedek="${esc(pfsLogoUc(d.ticker))}"` : '';
-    return `<div class="pfs-logo"><img src="${esc(src)}"${yedek} data-ilk="${ilk}" alt="${esc(d.ticker)} logosu" width="36" height="36" loading="lazy" decoding="async" onerror="__pfsLogoHata(this)"></div>`;
+    const tk = String(d.ticker || '').toUpperCase();
+    const zincir = [d.logo_url, PFS_YEREL_LOGO.has(tk) ? '/logolar/' + tk + '.png' : null, pfsLogoUc(tk)].filter(Boolean);
+    const [src, ...yedek] = zincir;
+    return `<div class="pfs-logo"><img src="${esc(src)}" data-yedek="${esc(yedek.join('|'))}" data-ilk="${esc(tk.charAt(0) || '?')}" alt="${esc(tk)} logosu" width="42" height="30" loading="lazy" decoding="async" onerror="__pfsLogoHata(this)"></div>`;
   }
   function pfsHead(d, meta, para){
     const tk = d.tez_id
@@ -9077,7 +9067,7 @@ function garpAnalizAc(ticker) {
   const pfsMeta = d => esc(d.piyasa) + ((PF_KOVA[d.kova] || d.kova) ? ' · ' + esc(PF_KOVA[d.kova] || d.kova) : '');
 
   function pfsCekirdek(d){
-    return `<article class="pfs-card" style="--c:var(--core)">
+    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--core)">
       ${pfsHead(d, pfsMeta(d), d.para)}
       <div class="pfs-band">Fiyat yüzünden satılmaz. Tek çıkış sebebi işin bozulması.</div>
       <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Taşınıyor', 'on')}</div>
@@ -9104,7 +9094,7 @@ function garpAnalizAc(ticker) {
       lv = `<i>Kademeler</i> <b>Hesaplanacak</b>`;
     }
     const buy = pfAlimBolge(d);
-    return `<article class="pfs-card" style="--c:var(--opp)">
+    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--opp)">
       ${pfsHead(d, pfsMeta(d), para)}
       ${mid}
       <div class="pfs-row"><span class="pfs-lv">${lv}</span>${pfsHap(d, 'Aktif', 'on')}</div>
@@ -9122,10 +9112,12 @@ function garpAnalizAc(ticker) {
 
   function pfsTematik(d){
     const sv = d.sinif_veri || {};
-    const not = d.aciklama || sv.ekleme_sarti || '';
-    return `<article class="pfs-card" style="--c:var(--them)">
+    // Tasarımdaki tematik kart: başlık → şerit → azami ağırlık + durum. Not boşsa
+    // şerit yine dursun (sınıfın kuralıyla)
+    const not = d.aciklama || sv.ekleme_sarti || 'Küçük ve kontrollü bahis · ekleme yalnızca yazılı şartla';
+    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--them)">
       ${pfsHead(d, pfsMeta(d), d.para)}
-      ${not ? `<div class="pfs-band">${esc(not)}</div>` : ''}
+      <div class="pfs-band">${esc(not)}</div>
       <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Aktif', 'on')}</div>
       ${pfsDetay([['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)], ['Tez', pfsTez(d)]])}
     </article>`;
@@ -9146,7 +9138,7 @@ function garpAnalizAc(ticker) {
     const hap = d.yeniden_hesapla ? '<span class="pfs-pill wait">Yeniden hesaplanıyor</span>'
       : `<span class="pfs-pill ${est ? 'wait' : 'ok'}">${est ? 'Tahmini' : 'Teyitli'}</span>`;
     const not = [d.kova_tek ? 'Kovadan tek pozisyon' : null, d.aciklama || null].filter(Boolean).join(' · ');
-    return `<article class="pfs-card" style="--c:var(--qual)">
+    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--qual)">
       ${pfsHead(d, esc(PF_KOVA[d.kova] || d.kova || ''), para)}
       ${mid}
       <div class="pfs-row"><span class="pfs-lv"><i>İzle bandı</i> <b>${pfAralik(izleAlt, i, para)}</b>${uzak}</span>${hap}</div>
@@ -9192,6 +9184,20 @@ function garpAnalizAc(ticker) {
     document.getElementById('pfs-qual').innerHTML = kal.map(pfsKalite).join('');
     pfsSiraVer('pfs-qual');
     document.getElementById('pfs-sec-qual').style.display = kal.length ? '' : 'none';
+    pfsCapayaGit();
+  }
+
+  // /portfoy#nvda → o karta in (sabit üst şerit kadar boşlukla) ve parlat
+  function pfsCapayaGit(){
+    const c = decodeURIComponent((location.hash || '').slice(1)).toLowerCase();
+    if (!c) return;
+    const kart = document.querySelector('#portfoyRoot .pfs-card[id="' + c.replace(/[^a-z0-9]/g, '') + '"]');
+    if (!kart) return;
+    const ust = (document.querySelector('#portfoyRoot .pt-topbar') || {}).offsetHeight || 0;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: kart.getBoundingClientRect().top + window.scrollY - ust - 16, behavior: 'smooth' });
+      kart.classList.remove('pfs-hedef'); void kart.offsetWidth; kart.classList.add('pfs-hedef');
+    });
   }
 
   /* Portföy verisi tek istekte: /portfoy sayfası ve tez sayfasındaki kutu
@@ -9207,92 +9213,30 @@ function garpAnalizAc(ticker) {
     return _pfVeriP;
   }
 
-  /* ── TEZ → PORTFÖY KÖPRÜSÜ ─────────────────────────────────────────
-     Makalenin üstünde terminale giden kutu vardı; okuru yazının ortasında
-     siteden başka bir araca götürüyordu. Yerine bu hissenin portföydeki
-     yeri geldi: sınıfı, ağırlık ve kova sınırı, satış seviyeleri. Gerçek
-     ağırlık ve adet gösterilmiyor (sunucu zaten göndermiyor) — yalnızca
-     kuralların sınırları. Terminal kutusu yazının sonuna indi. */
-  const PF_SINIF_TAVAN = { cekirdek: 30, firsat: 10 };
-  const PF_KOVA_TAVAN  = { turkiye: 10, saglik: 25 };   // diğer adlı kovalar: faktör kovası %40
+  /* ── TEZ → PORTFÖY BAĞI ──────────────────────────────────────────
+     Tez künyesine (TEZ AÇIK · GÖRÜŞ · YAYINDAN BU YANA · YAYIN) tek öğe:
+     "SINIF Fırsat →", /portfoy'daki kartına çapayla (#nvda) gider. Hisse
+     açık pozisyonlarda yoksa öğe hiç eklenmiyor. Önceki "Portföydeki
+     yeri" kutusu kaldırıldı. */
   function pfTickerAyni(a, b){
     const n = x => String(x || '').toUpperCase().replace(/\.IS$/, '').trim();
     return !!n(a) && n(a) === n(b);
   }
-  async function tezPortfoyKutusu(tez, id){
-    const el = document.getElementById('tzoPortfoy');
-    if (!el) return;
+  async function tezSinifKunye(tez, id){
     let d;
-    try { d = await portfoyVerisiAl(); } catch (_) { if (el.isConnected) el.remove(); return; }
-    if (_tzoLast !== id || !el.isConnected) return;
-
-    const tk = String(tez.ticker).toUpperCase();
-    const p = (d.pozisyonlar || []).find(x => pfTickerAyni(x.ticker, tk));
-    const k = p ? null : (d.kalite || []).find(x => pfTickerAyni(x.ticker, tk));
-    let baslik, not = '';
-    const satir = [];
-
-    if (p) {
-      const sv = p.sinif_veri || {};
-      const s = p.seviye || {};
-      const f = x => pfFiyat(x, p.para);
-      const sinifAd = { cekirdek: 'Çekirdek', firsat: 'Fırsat', tematik: 'Tematik opsiyon' }[p.sinif] || p.sinif;
-      const kovaAd = p.kova ? (PF_KOVA[p.kova] || p.kova) : '';
-      baslik = `${esc(tk)} portföyde: <b>${esc(sinifAd)}</b>${kovaAd ? ' · ' + esc(kovaAd) + ' kovası' : ''}`;
-      // Pozisyona özel tavan (NVDA, RGYAS %7,5) sınıf tavanından önce gelir
-      const tavan = (sv.tavan != null && sv.tavan !== '') ? Number(sv.tavan)
-        : (p.sinif === 'tematik' ? 5 : PF_SINIF_TAVAN[p.sinif]);
-      if (tavan != null && !isNaN(tavan)) satir.push(['Ağırlık sınırı', '%' + String(tavan).replace('.', ',')]);
-      if (p.kova) satir.push([kovaAd + ' kovası sınırı', '%' + (PF_KOVA_TAVAN[p.kova] || 40)]);
-      if (p.sinif === 'firsat') {
-        if (s.satis_1 == null && s.satis_2 == null) satir.push(['Satış kademeleri', 'Hesaplanacak']);
-        if (s.satis_1 != null) {
-          satir.push(['1. kademe (getiri %9)', pfKademeDeger(p, 1) + (p.uzaklik_1 != null ? ` <i>${pfYuzde(p.uzaklik_1, true)}</i>` : '')]);
-        }
-        if (s.satis_2 != null) satir.push(['2. kademe (getiri %6)', pfKademeDeger(p, 2) + (p.uzaklik_2 != null ? ` <i>${pfYuzde(p.uzaklik_2, true)}</i>` : '')]);
-        if (pfAlimBandi(p)) satir.push(['Alım bandı', esc(pfAlimBandi(p))]);
-      }
-      const n = [];
-      if (p.aciklama) {
-        // Portföy sayfasındaki kartın notu: durum hapı + not, aynı dille
-        const et = sv.durum_etiketi || (sv.donduruldu ? 'Donduruldu' : (p.sinif === 'cekirdek' ? 'Taşınıyor' : 'Aktif'));
-        n.push(et + '.', p.aciklama + '.');
-      } else {
-        if (p.durum_metni) n.push(p.durum_metni + '.');
-        if (sv.donduruldu) n.push('Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.');
-        if (sv.kirpma_kurali) n.push(sv.kirpma_kurali + '.');
-        if (!n.length && p.sinif === 'cekirdek') n.push('Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.');
-        if (sv.tavan_gerekce) n.push('Tavan: ' + sv.tavan_gerekce + '.');
-        if (p.kur_bazli) n.push('Seviyeler dolar bazlı; TL karşılığı ' + (p.kur_canli ? 'güncel kurla' : (p.kur_ref_tarih || 'kayıtlı') + ' kuruyla') + ' hesaplanıyor.');
-      }
-      if (p.uzaklik_1 != null || p.uzaklik_2 != null) n.push('Uzaklıklar güncel fiyattan.');
-      n.push('Sınır aşılırsa satış yapılmaz, yalnızca yeni para buraya gitmez.');
-      not = n.join(' ').replace(/\.\./g, '.');
-    } else if (k) {
-      const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
-      const f = x => pfFiyat(x, para);
-      baslik = `${esc(tk)} kalite listesinde: <b>henüz sahip değilim</b>`;
-      satir.push(['Çekirdek bandı', '≤ ' + pfSeviye(k.cekirdek_ust, para)]);
-      if (PF_BANT[k.bant]) satir.push(['Durum', PF_BANT[k.bant]]);
-      else if (k.banda_uzaklik != null) satir.push(['İzle bandına', pfYuzde(-k.banda_uzaklik, true) + ' <i>güncel fiyattan</i>']);
-      satir.unshift(['İzle bandı', pfAralik(k.izle_alt, k.izle_ust, k.piyasa === 'BIST' ? 'TRY' : 'USD')]);
-      satir.push(['Bant', (k.bant_durumu === 'teyitli' ? 'teyitli' : 'tahmini') + (k.seviye_guncelleme ? ' · ' + pfTarih(k.seviye_guncelleme) : '')]);
-      not = (k.yeniden_hesapla ? 'Banda yaklaşıyor · yeniden hesaplanıyor. ' : '')
-        + 'Bantlar bugünkü verilerle yapılmış tahmini hesaplardır; fiyat banda yaklaştıkça şirketin son sonuçlarıyla yeniden hesaplanır.';
-    } else {
-      // Tabloda yoksa "portföyde değil" demiyoruz: tablo eksik girilmiş
-      // olabilir (NVDA tezi yayındayken tabloda yoktu, kutu yanlış
-      // bilgi verdi). Bilmediğimiz şeyi iddia etmek yerine kutu çıkmıyor.
-      el.remove();
-      return;
-    }
-
-    el.innerHTML = `
-      <div class="tzp-ust"><span class="tzp-k">◈ Portföydeki yeri</span><a class="tzp-a" data-route="/portfoy" href="/portfoy">Portföy yapısı →</a></div>
-      <div class="tzp-t">${baslik}</div>
-      ${satir.length ? `<div class="tzp-s">${satir.map(([a, b]) => `<span><b>${esc(a)}</b>${b}</span>`).join('')}</div>` : ''}
-      ${not ? `<div class="tzp-n">${esc(not)}</div>` : ''}`;
-    el.classList.add('hazir');
+    try { d = await portfoyVerisiAl(); } catch (_) { return; }
+    if (_tzoLast !== id) return;
+    const p = (d.pozisyonlar || []).find(x => pfTickerAyni(x.ticker, tez.ticker));
+    const ad = p && { cekirdek: 'Çekirdek', firsat: 'Fırsat', tematik: 'Tematik' }[p.sinif];
+    const kunye = document.querySelector('#tzoArticle .tzk');
+    if (!ad || !kunye || kunye.querySelector('.tzk-pf')) return;
+    const capa = pfsCapa(p.ticker);
+    const a = document.createElement('a');
+    a.className = 'tzk-p tzk-pf';
+    a.href = '/portfoy#' + capa;
+    a.setAttribute('data-route', '/portfoy#' + capa);
+    a.innerHTML = `<b>Sınıf</b>${esc(ad)} →`;
+    kunye.appendChild(a);
   }
 
   async function loadHaberlerPage(){
