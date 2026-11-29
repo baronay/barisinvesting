@@ -3696,6 +3696,20 @@ body{overflow-x:hidden;max-width:100vw;}
 .tzo-term-s{font-family:var(--font-mono);font-size:10.5px;color:var(--cream2);opacity:.75;line-height:1.5;}
 .tzo-term-b{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid rgba(194,173,132,.38);border-radius:6px;background:var(--accent-dim);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;}
 .tzo-term:hover .tzo-term-b{background:var(--accent);border-color:var(--accent);color:#090A0F;}
+/* Tezin portföydeki yeri — makalenin üstünde, terminal kutusunun eski yerinde */
+.tzp{margin:16px 0 4px;padding:13px 18px 14px;border:1px solid var(--portal-border);border-left:2px solid var(--accent);border-radius:10px;background:linear-gradient(120deg,rgba(194,173,132,.07),transparent 65%);}
+.tzp-ust{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px;}
+.tzp-k{font-family:var(--font-mono);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);}
+.tzp-a{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;text-decoration:none;}
+.tzp-a:hover{opacity:.8;}
+.tzp-t{font-size:14px;line-height:1.45;color:var(--cream);}
+.tzp-t b{font-weight:700;}
+.tzp:not(.hazir) .tzp-t{opacity:.5;}
+.tzp-s{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:9px;font-family:var(--font-mono);font-size:11px;color:var(--cream);}
+.tzp-s span{display:inline-flex;align-items:baseline;gap:7px;}
+.tzp-s b{font-weight:400;font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cream2);opacity:.65;}
+.tzp-s i{font-style:normal;color:var(--cream2);opacity:.75;}
+.tzp-n{margin-top:8px;font-size:12px;line-height:1.55;color:var(--cream2);opacity:.8;}
 @media(max-width:620px){
   .tzo-term{flex-direction:column;align-items:stretch;gap:12px;}
   .tzo-term-b{justify-content:center;}
@@ -7611,6 +7625,10 @@ function garpAnalizAc(ticker) {
     document.title = TITLE[view] || TITLE.portal;
     const norm = view==='terminal' ? '/terminal' : view==='tezler' ? '/tezler' : view==='arastirmalar' ? '/arastirmalar' : view==='haberler' ? '/haberler' : view==='portfoy' ? '/portfoy' : ('/tez/'+tezMatch[1]);
     if (replace) history.replaceState({route:norm}, '', norm + (location.search||''));
+    // Tezin alt abonelik çubuğu body'de duruyor; sayfa değişince onunla
+    // birlikte kalıyordu (tezden /portfoy'a geçince altta açık kalıyordu).
+    // Yeni tezde %75 okununca yeniden açılıyor.
+    { const b = document.getElementById('tzoBar'); if (b) b.remove(); document.body.classList.remove('tzo-bar-acik'); }
     // Terminal dosyaları bu rotaya girilince yükleniyor (bkz. __terminalJS)
     if (view==='terminal'){ window.scrollTo(0,0); if (typeof window.__terminalJS === 'function') window.__terminalJS(); }
     else if (view==='tezler'){ window.scrollTo(0,0); loadTezlerPage(); }
@@ -8366,9 +8384,13 @@ function garpAnalizAc(ticker) {
 
     const kontrol = () => {
       if (yuzde75) return;
+      // Tezden çıkınca dinleyici kalıyordu: gizli gövdenin yüksekliği 0
+      // ölçülüp "%75 okundu" sayılıyor, çubuk başka sayfada açılıyordu.
+      if (!document.body.classList.contains('route-tezoku') || (tezId && _tzoLast !== tezId)) { window.removeEventListener('scroll', kontrol); return; }
       const el = hedefGovde();
       if (!el) return;
       const b = el.getBoundingClientRect();
+      if (!b.height) return;
       const yukseklik = b.height || 1;
       const okunan = Math.min(yukseklik, Math.max(0, window.innerHeight - b.top));
       if (okunan / yukseklik >= 0.75) {
@@ -8499,6 +8521,7 @@ function garpAnalizAc(ticker) {
     _tzoLast = id;
     const y = document.getElementById('ptYear3'); if (y) y.textContent = new Date().getFullYear();
     art.innerHTML = '<div class="pt-tez-skel">Yükleniyor…</div>';
+    portfoyVerisiAl().catch(() => {});   // tezle paralel ısınsın; kutu beklemesin
     try{
       const em = (typeof getEmail === 'function' ? getEmail() : null) || localStorage.getItem('bi_email');
       const r = await fetch('/api/tez-admin?pub=1&id=' + id + (em ? '&email=' + encodeURIComponent(em) : ''));
@@ -8535,20 +8558,22 @@ function garpAnalizAc(ticker) {
         <h1 class="tzo-title">${esc(tez.baslik)}</h1>
         ${tez.ozet ? `<p class="tzo-lede">${esc(tez.ozet)}</p>` : ''}
         ${kat==='tez' ? kunyeHTML(tez, guncellemeler) : ''}
-        ${tez.ticker ? terminalWidgetHTML(tez) : ''}
+        ${tez.ticker ? `<div class="tzp" id="tzoPortfoy"><div class="tzp-ust"><span class="tzp-k">◈ Portföydeki yeri</span></div><div class="tzp-t">${esc(tez.ticker)} için portföy bilgisi yükleniyor…</div></div>` : ''}
 
         ${tezPanelleriHTML(guncellemeler, tarih, icerik, govdeAd)}
 
+        ${tez.ticker ? terminalWidgetHTML(tez) : ''}
 
         <div class="tzo-note">Bu içerik araştırma ve bilgi amaçlıdır; yatırım tavsiyesi değildir. Tüm projeksiyonlar tahmin içermektedir.</div>
         <div class="tzo-ctas">
           <span class="tzo-back" data-route="${backRoute}" style="margin:0">← ${backLabel}</span>
-          <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'de Analiz Et <span class="arr">→</span></a>
+          ${tez.ticker ? '' : `<a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'de Analiz Et <span class="arr">→</span></a>`}
         </div>`;
       tzoTopHesapla();   // sticky sekme şeridinin üst boşluğu
       tablolariHazirla(art);
       kunyeGetiri(tez);
       abonelikKur(tez, kat);
+      if (tez.ticker) tezPortfoyKutusu(tez, id);
 
     }catch(e){
       if (_tzoLast === id) art.innerHTML = '<div class="pt-tez-skel" style="color:var(--danger)">İçerik yüklenemedi.</div>';
@@ -8857,11 +8882,8 @@ function garpAnalizAc(ticker) {
     const kok = document.getElementById('portfoyIcerik');
     if (!kok) return;
     let d;
-    try {
-      const r = await fetch('/api/tez-admin?pub=1&entity=portfoy');
-      d = await r.json();
-      if (!r.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
-    } catch (e) {
+    try { d = await portfoyVerisiAl(); }
+    catch (e) {
       kok.innerHTML = '<div class="pt-tez-skel">Portföy şu an yüklenemedi.</div>';
       return;
     }
@@ -8901,6 +8923,86 @@ function garpAnalizAc(ticker) {
 
     html += `<p class="pf-not">Ağırlık tavanları (fırsat %10, çekirdek %30, faktör kovası %40, Türkiye %10, sağlık %25) satış sebebi değil; yalnızca yeni paranın nereye gideceğini belirliyor. Kırılma kriteri tetiklenirse fiyattan bağımsız olarak tam çıkış yapılıyor. Fiyatlar gecikmeli olabilir. Yatırım tavsiyesi değildir.</p>`;
     kok.innerHTML = html || '<div class="pt-tez-skel">Henüz pozisyon yok.</div>';
+  }
+
+  /* Portföy verisi tek istekte: /portfoy sayfası ve tez sayfasındaki kutu
+     aynı sözü paylaşıyor. Sunucu yanıtı 5 dk önbellekte; burada da 5 dk. */
+  let _pfVeriP = null, _pfVeriT = 0;
+  function portfoyVerisiAl(){
+    if (!_pfVeriP || Date.now() - _pfVeriT > 5 * 60 * 1000) {
+      _pfVeriT = Date.now();
+      _pfVeriP = fetch('/api/tez-admin?pub=1&entity=portfoy')
+        .then(async r => { const j = await r.json(); if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status)); return j; })
+        .catch(e => { _pfVeriP = null; throw e; });
+    }
+    return _pfVeriP;
+  }
+
+  /* ── TEZ → PORTFÖY KÖPRÜSÜ ─────────────────────────────────────────
+     Makalenin üstünde terminale giden kutu vardı; okuru yazının ortasında
+     siteden başka bir araca götürüyordu. Yerine bu hissenin portföydeki
+     yeri geldi: sınıfı, ağırlık ve kova sınırı, satış seviyeleri. Gerçek
+     ağırlık ve adet gösterilmiyor (sunucu zaten göndermiyor) — yalnızca
+     kuralların sınırları. Terminal kutusu yazının sonuna indi. */
+  const PF_SINIF_TAVAN = { cekirdek: 30, firsat: 10 };
+  const PF_KOVA_TAVAN  = { turkiye: 10, saglik: 25 };   // diğer adlı kovalar: faktör kovası %40
+  function pfTickerAyni(a, b){
+    const n = x => String(x || '').toUpperCase().replace(/\.IS$/, '').trim();
+    return !!n(a) && n(a) === n(b);
+  }
+  async function tezPortfoyKutusu(tez, id){
+    const el = document.getElementById('tzoPortfoy');
+    if (!el) return;
+    let d;
+    try { d = await portfoyVerisiAl(); } catch (_) { if (el.isConnected) el.remove(); return; }
+    if (_tzoLast !== id || !el.isConnected) return;
+
+    const tk = String(tez.ticker).toUpperCase();
+    const p = (d.pozisyonlar || []).find(x => pfTickerAyni(x.ticker, tk));
+    const k = p ? null : (d.kalite || []).find(x => pfTickerAyni(x.ticker, tk));
+    let baslik, not = '';
+    const satir = [];
+
+    if (p) {
+      const sv = p.sinif_veri || {};
+      const sinifAd = { cekirdek: 'Çekirdek', firsat: 'Fırsat', tematik: 'Tematik opsiyon' }[p.sinif] || p.sinif;
+      const kovaAd = p.kova ? (PF_KOVA[p.kova] || p.kova) : '';
+      baslik = `${esc(tk)} portföyde: <b>${esc(sinifAd)}</b>${kovaAd ? ' · ' + esc(kovaAd) + ' kovası' : ''}`;
+      const sinifTavan = p.sinif === 'tematik'
+        ? (sv.tavan != null && sv.tavan !== '' ? Number(sv.tavan) : 5)
+        : PF_SINIF_TAVAN[p.sinif];
+      if (sinifTavan != null && !isNaN(sinifTavan)) satir.push(['Ağırlık sınırı', '%' + sinifTavan]);
+      if (p.kova) satir.push([kovaAd + ' kovası sınırı', '%' + (PF_KOVA_TAVAN[p.kova] || 40)]);
+      if (p.sinif === 'firsat') {
+        [['1. satış', sv.satis_1, p.uzaklik_1], ['2. satış', sv.satis_2, p.uzaklik_2]].forEach(([ad, s, u]) => {
+          if (s == null || s === '') return;
+          satir.push([ad, pfFiyat(s, p.para) + (u != null ? ` <i>${pfYuzde(u, true)} uzakta</i>` : '')]);
+        });
+      }
+      if (sv.donduruldu) not = 'Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.';
+      else if (sv.kirpma_kurali) not = sv.kirpma_kurali + '.';
+      else if (p.sinif === 'cekirdek') not = 'Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.';
+      not += (not ? ' ' : '') + 'Sınır aşılırsa satış yapılmaz, yalnızca yeni para buraya gitmez.';
+    } else if (k) {
+      const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
+      const f = x => pfFiyat(x, para);
+      baslik = `${esc(tk)} kalite listesinde: <b>henüz sahip değilim</b>`;
+      satir.push(['İzle bandı', f(k.izle_alt) + '–' + f(k.izle_ust)]);
+      satir.push(['Çekirdek bandı', '≤ ' + f(k.cekirdek_ust)]);
+      if (PF_BANT[k.bant]) satir.push(['Durum', PF_BANT[k.bant]]);
+      else if (k.banda_uzaklik != null) satir.push(['Banda uzaklık', '−' + pfYuzde(k.banda_uzaklik)]);
+      not = 'Alım bantları önceden yazıldı; fiyat banda girerse karar zaten verilmiş oluyor.';
+    } else {
+      baslik = `${esc(tk)} şu an portföyde <b>değil</b>`;
+      not = 'Pozisyon açılırsa sınıfına göre ağırlık sınırı fırsatta %10, çekirdekte %30, tematik bahiste %5.';
+    }
+
+    el.innerHTML = `
+      <div class="tzp-ust"><span class="tzp-k">◈ Portföydeki yeri</span><a class="tzp-a" data-route="/portfoy" href="/portfoy">Portföy yapısı →</a></div>
+      <div class="tzp-t">${baslik}</div>
+      ${satir.length ? `<div class="tzp-s">${satir.map(([a, b]) => `<span><b>${esc(a)}</b>${b}</span>`).join('')}</div>` : ''}
+      ${not ? `<div class="tzp-n">${esc(not)}</div>` : ''}`;
+    el.classList.add('hazir');
   }
 
   async function loadHaberlerPage(){

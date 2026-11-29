@@ -304,7 +304,8 @@ nav.pill{display:flex;align-items:center;justify-content:center;gap:16px;max-wid
    İçeriden "Son Eklenenler" listesi çıkınca geriye iki kart kaldı:
    masaüstünde yan yana ve eşit yükseklikte, telefonda alt alta. */
 .sec-son{padding:22px 0 0;}
-.sec-son .mn-rail{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:stretch;border-left:none;padding-left:0;border-top:1px solid var(--rule);padding-top:16px;}
+.km-alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 18px;}
+.sec-son .mn-rail{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:26px;align-items:stretch;border-left:none;padding-left:0;border-top:1px solid var(--rule);padding-top:16px;}
 .sec-son .rail-yt,.sec-son .rail-promo{margin-top:0;}
 @media(max-width:767px){
   .sec-son{padding:14px 0 0;}
@@ -883,7 +884,10 @@ footer{background:var(--bg2);color:var(--text);margin-top:96px;padding:88px 0 0;
         <span class="km-not">referans → güncel</span>
       </div>
       <div class="km-tablo" id="kmTablo"><div class="km-bos">YÜKLENİYOR…</div></div>
-      <a class="km-tum" id="kmTum" href="/tezler">Tüm Sicili İncele <span class="arrow-ic"></span></a>
+      <div class="km-alt">
+        <a class="km-tum" id="kmTum" href="/tezler">Tüm Sicili İncele <span class="arrow-ic"></span></a>
+        <a class="km-tum" href="/portfoy">Portföy Yapısı <span class="arrow-ic"></span></a>
+      </div>
     </aside>
 
   </div>
@@ -930,6 +934,15 @@ footer{background:var(--bg2);color:var(--text);margin-top:96px;padding:88px 0 0;
             <span class="yt-baslik">Tezlerin arkasındaki düşünce</span>
             <span class="yt-alt">Kanalda anlatıyorum →</span>
           </span>
+        </a>
+
+        <!-- Portföy sayfasına ana sayfadan görünür bir giriş — yalnızca
+             menü sekmesi yeterince fark edilmiyordu -->
+        <a class="rail-promo" href="/portfoy">
+          <span class="rp-kick">◈ Portföy Yapısı</span>
+          <span class="rp-title">Sinyal değil, sistem</span>
+          <span class="rp-sub">Her pozisyonun sınıfı, satış seviyesi ve ağırlık sınırı önceden yazılı.</span>
+          <span class="rp-cta">Portföyü gör →</span>
         </a>
 
         <!-- Sağ sütun manşetten kısa kalıyor; boşluğu aracın kendisi doldursun -->
