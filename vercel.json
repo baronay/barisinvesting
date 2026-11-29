@@ -42,6 +42,8 @@
     { "source": "/haberler", "destination": "/app.html" },
     { "source": "/haberler/(.*)", "destination": "/app.html" },
     { "source": "/haber/:id", "destination": "/api/tez-admin?html=1&id=:id" },
-    { "source": "/haber/(.*)", "destination": "/app.html" }
+    { "source": "/haber/(.*)", "destination": "/app.html" },
+    { "source": "/portfoy", "destination": "/app.html" },
+    { "source": "/portfoy/(.*)", "destination": "/app.html" }
   ]
 }

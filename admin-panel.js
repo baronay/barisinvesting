@@ -1212,3 +1212,344 @@ async function gomuluGoc(kuru) {
     yaz('✗ Hata: ' + e.message);
   }
 }
+
+
+/* ── PORTFÖY YAPISI (admin) ─────────────────────────────────────────
+   Uç: /api/tez-admin?entity=portfoy (Bearer ADMIN_SECRET). Tam veri
+   buradan geliyor: swing, kapanmış pozisyonlar ve para alanları dahil.
+   Herkese açık /portfoy sayfası AYRI uçtan (pub=1) okuyor ve ayıklama
+   orada, sunucuda yapılıyor; buradaki "görünür" kutuları yalnızca o
+   bayrağı yazıyor.
+
+   Tavan uyarısı bilinçli olarak "SAT" demiyor: çerçevede ağırlık tek
+   başına satış sebebi değil, yalnızca yeni paranın yönünü belirliyor.
+   Swing'e çerçeve kuralları uygulanmıyor. */
+let _pf = null;
+const PF_SINIF_AD   = { cekirdek: 'Çekirdek', firsat: 'Fırsat', tematik: 'Tematik', swing: 'Swing' };
+const PF_TAVAN_SINIF = { cekirdek: 0.30, firsat: 0.10 };          // tematik: kendi tavanı (vars. %5)
+const PF_TAVAN_KOVA  = { turkiye: 0.10, saglik: 0.25 };           // diğer kovalar: faktör tavanı
+const PF_TAVAN_FAKTOR = 0.40;
+const PF_KOVA_ONERI  = ['AI', 'saglik', 'odeme_veri', 'turkiye'];
+
+function pfEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function pfSecret() {
+  const s = _tezSecret || _adminSecret || prompt('Admin şifresi:');
+  if (s) _tezSecret = s;
+  return s;
+}
+async function pfIstek(method, govde) {
+  const s = pfSecret();
+  if (!s) throw new Error('şifre girilmedi');
+  const r = await fetch('/api/tez-admin?entity=portfoy', {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s },
+    body: govde ? JSON.stringify(govde) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401) _tezSecret = null;
+    const detay = d && d.detail ? ' — ' + (typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail)).slice(0, 180) : '';
+    throw new Error(((d && d.error) || ('HTTP ' + r.status)) + detay);
+  }
+  return d;
+}
+
+async function loadPortfoyAdmin() {
+  const durum = document.getElementById('pfDurum');
+  const yaz = s => { if (durum) durum.textContent = s; };
+  yaz('Yükleniyor… (fiyatlar canlı çekiliyor)');
+  try {
+    _pf = await pfIstek('GET');
+    pfCiz();
+    yaz(`${_pf.pozisyonlar.length} pozisyon · ${_pf.kalite.length} kalite ismi · USDTRY ${_pf.usdtry ? _pf.usdtry.toFixed(2) : '—'} · ağırlık açık pozisyonların toplamına göre, nakit hariç`);
+  } catch (e) {
+    yaz('⚠ ' + e.message);
+  }
+}
+
+/* Tavan kontrolü → pozisyon id'si başına uyarı listesi */
+function pfUyarilar(poz) {
+  const acik = poz.filter(p => p.durum === 'acik' && p.sinif !== 'swing' && p.agirlik != null);
+  const kovaTop = {};
+  acik.forEach(p => { if (p.kova) kovaTop[p.kova] = (kovaTop[p.kova] || 0) + p.agirlik; });
+  const u = {};
+  acik.forEach(p => {
+    const m = [];
+    const tavan = p.sinif === 'tematik'
+      ? (Number((p.sinif_veri || {}).tavan) || 5) / 100
+      : PF_TAVAN_SINIF[p.sinif];
+    if (tavan && p.agirlik > tavan) m.push(`${PF_SINIF_AD[p.sinif]} tavanı %${Math.round(tavan * 100)} aşıldı (%${(p.agirlik * 100).toFixed(1)})`);
+    if (p.kova) {
+      const kt = PF_TAVAN_KOVA[p.kova] ?? PF_TAVAN_FAKTOR;
+      if (kovaTop[p.kova] > kt) m.push(`${p.kova} kovası %${(kovaTop[p.kova] * 100).toFixed(1)} > tavan %${Math.round(kt * 100)}`);
+    }
+    if (m.length) u[p.id] = m;
+  });
+  return u;
+}
+
+function pfFmt(x, para) {
+  if (x == null || x === '' || isNaN(x)) return '—';
+  const n = Number(x);
+  return (para === 'TRY' ? '₺' : '$') + n.toLocaleString('tr-TR', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+}
+function pfPct(x) { return (x == null || isNaN(x)) ? '—' : '%' + (x * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
+
+function pfCiz() {
+  const kok = document.getElementById('pfListe');
+  if (!kok || !_pf) return;
+  const uy = pfUyarilar(_pf.pozisyonlar);
+  const gor = g => ['adet', 'maliyet', 'tutar', 'agirlik'].filter(a => g && g[a]).map(a => a[0].toUpperCase()).join('') || '—';
+
+  const pozSatir = p => {
+    const sv = p.sinif_veri || {};
+    const uyari = uy[p.id] ? `<span class="pf-uyari" title="${pfEsc(uy[p.id].join(' · '))}">Yeni para buraya gitmez</span>` : '';
+    const satis = p.sinif === 'firsat'
+      ? `${pfFmt(sv.satis_1, p.para)} <span style="opacity:.6">(${pfPct(p.uzaklik_1)})</span> / ${pfFmt(sv.satis_2, p.para)}`
+      : p.sinif === 'swing' ? `G ${pfFmt(sv.giris, p.para)} · S ${pfFmt(sv.stop, p.para)} · H ${pfFmt(sv.hedef, p.para)}` : '—';
+    const donuk = sv.donduruldu ? ' <span title="' + pfEsc(sv.donduruldu_not || '') + '">❄</span>' : '';
+    return `<tr style="${p.durum === 'kapali' ? 'opacity:.5' : ''}">
+      <td><b class="admin-email">${pfEsc(p.ticker)}</b> <span style="opacity:.6">${pfEsc(p.piyasa)}</span>${donuk}</td>
+      <td>${pfEsc(PF_SINIF_AD[p.sinif] || p.sinif)}${p.durum === 'kapali' ? ' · kapalı' : ''}</td>
+      <td>${pfEsc(p.kova || '—')}</td>
+      <td>${p.adet != null ? Number(p.adet).toLocaleString('tr-TR') : '—'}</td>
+      <td>${pfFmt(p.maliyet, p.para)}</td>
+      <td>${pfFmt(p.fiyat, p.para)}${p.fiyat_kaynak === 'elle' ? ' <span title="Canlı fiyat alınamadı, elle girilen kullanılıyor" style="opacity:.6">(elle)</span>' : ''}</td>
+      <td>${pfPct(p.agirlik)} ${uyari}</td>
+      <td>${satis}</td>
+      <td title="Herkese açık sayfada görünen para alanları: A=adet M=maliyet T=tutar A=ağırlık">${gor(p.gorunur)}</td>
+      <td style="white-space:nowrap"><button class="admin-refresh" onclick="pfFormAc('pozisyon',${p.id})">Düzenle</button>
+        <button class="admin-refresh" onclick="pfSil('pozisyon',${p.id},'${pfEsc(p.ticker)}')" style="margin-left:4px;color:#f08080">Sil</button></td>
+    </tr>`;
+  };
+
+  const kalSatir = k => {
+    const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
+    const bant = { cekirdek: 'çekirdek bandında', olculu: 'ölçülü bandında', izle: 'izle bandında' }[k.bant]
+      || (k.banda_uzaklik != null ? '−' + pfPct(k.banda_uzaklik) + ' izle bandına' : '—');
+    return `<tr>
+      <td><b class="admin-email">${pfEsc(k.ticker)}</b>${k.kova_tek ? ' <span style="opacity:.6" title="Kovadan tek pozisyon">①</span>' : ''}</td>
+      <td>${pfEsc(k.kova || '—')}</td>
+      <td>${pfFmt(k.fiyat, para)}</td>
+      <td>${pfFmt(k.izle_alt, para)}–${pfFmt(k.izle_ust, para)}</td>
+      <td>${pfFmt(k.olculu_alt, para)}–${pfFmt(k.olculu_ust, para)}</td>
+      <td>≤ ${pfFmt(k.cekirdek_ust, para)}</td>
+      <td>${pfEsc(bant)}</td>
+      <td style="white-space:nowrap"><button class="admin-refresh" onclick="pfFormAc('kalite',${k.id})">Düzenle</button>
+        <button class="admin-refresh" onclick="pfSil('kalite',${k.id},'${pfEsc(k.ticker)}')" style="margin-left:4px;color:#f08080">Sil</button></td>
+    </tr>`;
+  };
+
+  kok.innerHTML = `
+    <div style="overflow-x:auto;"><table class="admin-user-table pf-adm-tablo">
+      <thead><tr><th>Hisse</th><th>Sınıf</th><th>Kova</th><th>Adet</th><th>Maliyet</th><th>Fiyat</th><th>Ağırlık</th><th>Satış / Swing</th><th>Açık</th><th></th></tr></thead>
+      <tbody>${_pf.pozisyonlar.map(pozSatir).join('') || '<tr><td colspan="10" style="padding:12px;opacity:.6">Pozisyon yok.</td></tr>'}</tbody>
+    </table></div>
+    <div style="font-size:9px;font-family:'JetBrains Mono',monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:4px 0 6px;">Kalite listesi — banda en yakından en uzağa</div>
+    <div style="overflow-x:auto;"><table class="admin-user-table pf-adm-tablo">
+      <thead><tr><th>Hisse</th><th>Kova</th><th>Fiyat</th><th>İzle</th><th>Ölçülü</th><th>Çekirdek</th><th>Durum</th><th></th></tr></thead>
+      <tbody>${_pf.kalite.map(kalSatir).join('') || '<tr><td colspan="8" style="padding:12px;opacity:.6">Kalite listesi boş.</td></tr>'}</tbody>
+    </table></div>`;
+}
+
+/* ── FORM ── sınıf seçimine göre ilgili alan grubu açılıyor */
+function pfFormAc(tablo, id) {
+  const kok = document.getElementById('pfForm');
+  if (!kok) return;
+  const kayit = id && _pf ? (_pf[tablo === 'pozisyon' ? 'pozisyonlar' : 'kalite'] || []).find(x => x.id === id) : null;
+  const v = kayit || {};
+  const sv = v.sinif_veri || {};
+  const g = v.gorunur || {};
+  const val = x => pfEsc(x == null ? '' : x);
+  const satirlar = arr => pfEsc((Array.isArray(arr) ? arr : []).join('\n'));
+  const kovaListe = `<datalist id="pfKovaOneri">${PF_KOVA_ONERI.map(k => `<option value="${k}">`).join('')}</datalist>`;
+
+  if (tablo === 'kalite') {
+    kok.innerHTML = `<div class="pf-af" data-tablo="kalite" data-id="${id || ''}">
+      <div style="font-size:12px;font-weight:600;margin-bottom:10px;">${kayit ? 'Kalite ismi düzenle — ' + pfEsc(v.ticker) : 'Yeni kalite ismi'}</div>
+      <div class="pf-af-izgara">
+        <label>Ticker<input name="ticker" value="${val(v.ticker)}"></label>
+        <label>Piyasa<select name="piyasa"><option${v.piyasa !== 'BIST' ? ' selected' : ''}>ABD</option><option${v.piyasa === 'BIST' ? ' selected' : ''}>BIST</option></select></label>
+        <label>Kova<input name="kova" list="pfKovaOneri" value="${val(v.kova)}"></label>
+        <label>İzle alt<input name="izle_alt" type="number" step="any" value="${val(v.izle_alt)}"></label>
+        <label>İzle üst<input name="izle_ust" type="number" step="any" value="${val(v.izle_ust)}"></label>
+        <label>Ölçülü alt<input name="olculu_alt" type="number" step="any" value="${val(v.olculu_alt)}"></label>
+        <label>Ölçülü üst<input name="olculu_ust" type="number" step="any" value="${val(v.olculu_ust)}"></label>
+        <label>Çekirdek (≤)<input name="cekirdek_ust" type="number" step="any" value="${val(v.cekirdek_ust)}"></label>
+        <label>Kontrol tarihi<input name="kontrol_tarihi" type="date" value="${val(v.kontrol_tarihi)}"></label>
+        <label>Elle fiyat (yedek)<input name="fiyat_elle" type="number" step="any" value="${val(v.fiyat_elle)}"></label>
+        <label>Sıra<input name="sira" type="number" value="${val(v.sira ?? 0)}"></label>
+        <label class="kutu"><input name="kova_tek" type="checkbox"${v.kova_tek ? ' checked' : ''}> Kovadan tek pozisyon</label>
+        <label class="tam">Kırılma kriterleri (her satıra bir tane)<textarea name="kirilma">${satirlar(v.kirilma)}</textarea></label>
+        <label class="tam">Not<textarea name="notlar">${val(v.notlar)}</textarea></label>
+      </div>
+      ${kovaListe}
+      <div class="pf-af-alt"><button class="admin-refresh" onclick="pfKaydet()" style="color:#c2ad84;border-color:rgba(194,173,132,.5)">Kaydet</button>
+        <button class="admin-refresh" onclick="pfFormKapat()">Vazgeç</button><span id="pfFormDurum" style="font-size:11px;opacity:.75"></span></div>
+    </div>`;
+    return;
+  }
+
+  const sinif = v.sinif || 'firsat';
+  kok.innerHTML = `<div class="pf-af" data-tablo="pozisyon" data-id="${id || ''}">
+    <div style="font-size:12px;font-weight:600;margin-bottom:10px;">${kayit ? 'Pozisyon düzenle — ' + pfEsc(v.ticker) : 'Yeni pozisyon'}</div>
+    <div class="pf-af-izgara">
+      <label>Ticker<input name="ticker" value="${val(v.ticker)}"></label>
+      <label>Piyasa<select name="piyasa"><option${v.piyasa !== 'BIST' ? ' selected' : ''}>ABD</option><option${v.piyasa === 'BIST' ? ' selected' : ''}>BIST</option></select></label>
+      <label>Sınıf<select name="sinif" onchange="pfSinifGoster(this.value)">
+        ${Object.entries(PF_SINIF_AD).map(([k, a]) => `<option value="${k}"${k === sinif ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label>Kova<input name="kova" list="pfKovaOneri" value="${val(v.kova)}"></label>
+      <label>Adet<input name="adet" type="number" step="any" value="${val(v.adet)}"></label>
+      <label>Maliyet (birim)<input name="maliyet" type="number" step="any" value="${val(v.maliyet)}"></label>
+      <label>Elle fiyat (yedek)<input name="fiyat_elle" type="number" step="any" value="${val(v.fiyat_elle)}"></label>
+      <label>Bağlı tez<select name="tez_id"><option value="">— yok —</option></select></label>
+      <label>Kontrol noktası<input name="kontrol_tarihi" type="date" value="${val(v.kontrol_tarihi)}"></label>
+      <label>Etiket testi tarihi<input name="etiket_tarihi" type="date" value="${val(v.etiket_tarihi)}"></label>
+      <label>Durum<select name="durum"><option value="acik"${v.durum !== 'kapali' ? ' selected' : ''}>Açık</option><option value="kapali"${v.durum === 'kapali' ? ' selected' : ''}>Kapalı</option></select></label>
+      <label>Sıra<input name="sira" type="number" value="${val(v.sira ?? 0)}"></label>
+      <label class="tam">Etiket testi cevabı — "Kârı siyasete ya da iş modeli değişimine bağlı mı?"<textarea name="etiket_cevap">${val(v.etiket_cevap)}</textarea></label>
+    </div>
+
+    <fieldset data-sinif="cekirdek firsat"><legend>Kırılma kriterleri</legend>
+      <label class="tam" style="display:flex">Her satıra bir kriter — tetiklenirse fiyattan bağımsız tam çıkış<textarea name="sv_kirilma">${satirlar(sv.kirilma)}</textarea></label>
+    </fieldset>
+    <fieldset data-sinif="cekirdek"><legend>Çekirdek</legend><div class="pf-af-izgara">
+      <label>Beklenen yıllık getiri %<input name="sv_beklenen_getiri" type="number" step="any" value="${val(sv.beklenen_getiri)}"></label>
+    </div></fieldset>
+    <fieldset data-sinif="firsat"><legend>Fırsat</legend><div class="pf-af-izgara">
+      <label>Alt tip<select name="alt_tip"><option value="">—</option>
+        ${[['yanlis_fiyatlama', 'Yanlış fiyatlama'], ['onarim', 'Onarım hikâyesi'], ['is_modeli_degisen', 'İş modeli değişen']]
+          .map(([k, a]) => `<option value="${k}"${v.alt_tip === k ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label>Beklenen değer<input name="sv_beklenen_deger" type="number" step="any" value="${val(sv.beklenen_deger)}"></label>
+      <label>Ufuk tarihi<input name="sv_ufuk_tarihi" type="date" value="${val(sv.ufuk_tarihi)}"></label>
+      <label>1. satış (yarısı)<input name="sv_satis_1" type="number" step="any" value="${val(sv.satis_1)}"></label>
+      <label>2. satış (kalanın çoğu)<input name="sv_satis_2" type="number" step="any" value="${val(sv.satis_2)}"></label>
+      <label class="kutu"><input name="sv_donduruldu" type="checkbox"${sv.donduruldu ? ' checked' : ''}> Donduruldu</label>
+      <label>Dondurma bitişi<input name="sv_donduruldu_tarih" type="date" value="${val(sv.donduruldu_tarih)}"></label>
+      <label class="tam">Dondurma notu<input name="sv_donduruldu_not" value="${val(sv.donduruldu_not)}"></label>
+      <label class="tam">Kırpma kuralı (ör. haftalık 143 TL altı kapanış)<input name="sv_kirpma_kurali" value="${val(sv.kirpma_kurali)}"></label>
+    </div></fieldset>
+    <fieldset data-sinif="tematik"><legend>Tematik</legend><div class="pf-af-izgara">
+      <label>Ağırlık tavanı %<input name="sv_tavan" type="number" step="any" value="${val(sv.tavan ?? 5)}"></label>
+      <label class="tam">Ekleme şartı<input name="sv_ekleme_sarti" value="${val(sv.ekleme_sarti)}"></label>
+    </div></fieldset>
+    <fieldset data-sinif="swing"><legend>Swing — sistem dışı, herkese açık sayfada görünmez</legend><div class="pf-af-izgara">
+      <label>Giriş<input name="sv_giris" type="number" step="any" value="${val(sv.giris)}"></label>
+      <label>Stop<input name="sv_stop" type="number" step="any" value="${val(sv.stop)}"></label>
+      <label>Hedef<input name="sv_hedef" type="number" step="any" value="${val(sv.hedef)}"></label>
+    </div></fieldset>
+
+    <fieldset data-sinif="cekirdek firsat tematik"><legend>/portfoy sayfasında görünsün</legend>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        ${[['adet', 'Adet'], ['maliyet', 'Maliyet'], ['tutar', 'Tutar'], ['agirlik', 'Ağırlık']]
+          .map(([k, a]) => `<label class="kutu"><input name="g_${k}" type="checkbox"${g[k] ? ' checked' : ''}> ${a}</label>`).join('')}
+      </div>
+      <div style="font-size:10px;opacity:.6;margin-top:6px;">Varsayılan: hiçbiri. Not: tutar açıkken fiyattan adet hesaplanabilir.</div>
+    </fieldset>
+
+    <label style="display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:8.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;">Not<textarea name="notlar" style="min-height:44px">${val(v.notlar)}</textarea></label>
+    ${kovaListe}
+    <div class="pf-af-alt"><button class="admin-refresh" onclick="pfKaydet()" style="color:#c2ad84;border-color:rgba(194,173,132,.5)">Kaydet</button>
+      <button class="admin-refresh" onclick="pfFormKapat()">Vazgeç</button><span id="pfFormDurum" style="font-size:11px;opacity:.75"></span></div>
+  </div>`;
+  pfSinifGoster(sinif);
+  pfTezleriDoldur(v.tez_id);
+  kok.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function pfSinifGoster(sinif) {
+  document.querySelectorAll('#pfForm fieldset[data-sinif]').forEach(fs => {
+    fs.style.display = fs.dataset.sinif.split(' ').includes(sinif) ? '' : 'none';
+  });
+}
+
+/* Bağlı tez listesi: herkese açık tez listesinden (id, ticker, başlık) */
+async function pfTezleriDoldur(secili) {
+  const sel = document.querySelector('#pfForm select[name="tez_id"]');
+  if (!sel) return;
+  try {
+    const r = await fetch('/api/tez-admin?pub=1');
+    const l = await r.json();
+    (Array.isArray(l) ? l : []).forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.id;
+      o.textContent = `${t.ticker || '—'} · ${String(t.baslik || '').slice(0, 52)}`;
+      if (String(t.id) === String(secili)) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch (_) { /* liste gelmezse tez bağlanmadan da kaydedilebilir */ }
+}
+
+function pfFormKapat() { const k = document.getElementById('pfForm'); if (k) k.innerHTML = ''; }
+
+async function pfKaydet() {
+  const kap = document.querySelector('#pfForm .pf-af');
+  if (!kap) return;
+  const durum = document.getElementById('pfFormDurum');
+  const tablo = kap.dataset.tablo;
+  const id = kap.dataset.id;
+  const al = n => { const el = kap.querySelector(`[name="${n}"]`); if (!el) return undefined; return el.type === 'checkbox' ? el.checked : el.value.trim(); };
+  const sayi = n => { const x = al(n); return (x === '' || x == null) ? null : Number(x); };
+  const liste = n => String(al(n) || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const govde = { tablo };
+
+  if (tablo === 'kalite') {
+    Object.assign(govde, {
+      ticker: al('ticker'), piyasa: al('piyasa'), kova: al('kova') || null,
+      izle_alt: sayi('izle_alt'), izle_ust: sayi('izle_ust'), olculu_alt: sayi('olculu_alt'),
+      olculu_ust: sayi('olculu_ust'), cekirdek_ust: sayi('cekirdek_ust'),
+      kontrol_tarihi: al('kontrol_tarihi') || null, fiyat_elle: sayi('fiyat_elle'),
+      sira: sayi('sira') || 0, kova_tek: al('kova_tek'), kirilma: liste('kirilma'), notlar: al('notlar') || null,
+    });
+  } else {
+    const sinif = al('sinif');
+    // sinif_veri yalnızca seçili sınıfın alanlarını taşıyor: sınıf değişince eski anahtarlar kalmasın
+    const sv = {};
+    if (sinif === 'cekirdek' || sinif === 'firsat') sv.kirilma = liste('sv_kirilma');
+    if (sinif === 'cekirdek') sv.beklenen_getiri = sayi('sv_beklenen_getiri');
+    if (sinif === 'firsat') Object.assign(sv, {
+      beklenen_deger: sayi('sv_beklenen_deger'), ufuk_tarihi: al('sv_ufuk_tarihi') || null,
+      satis_1: sayi('sv_satis_1'), satis_2: sayi('sv_satis_2'), donduruldu: al('sv_donduruldu'),
+      donduruldu_tarih: al('sv_donduruldu_tarih') || null, donduruldu_not: al('sv_donduruldu_not') || null,
+      kirpma_kurali: al('sv_kirpma_kurali') || null,
+    });
+    if (sinif === 'tematik') Object.assign(sv, { tavan: sayi('sv_tavan'), ekleme_sarti: al('sv_ekleme_sarti') || null });
+    if (sinif === 'swing') Object.assign(sv, { giris: sayi('sv_giris'), stop: sayi('sv_stop'), hedef: sayi('sv_hedef') });
+
+    Object.assign(govde, {
+      ticker: al('ticker'), piyasa: al('piyasa'), sinif, kova: al('kova') || null,
+      alt_tip: sinif === 'firsat' ? (al('alt_tip') || null) : null,
+      adet: sayi('adet'), maliyet: sayi('maliyet'), fiyat_elle: sayi('fiyat_elle'),
+      tez_id: sayi('tez_id'), kontrol_tarihi: al('kontrol_tarihi') || null,
+      etiket_tarihi: al('etiket_tarihi') || null, etiket_cevap: al('etiket_cevap') || null,
+      durum: al('durum'), sira: sayi('sira') || 0, notlar: al('notlar') || null,
+      sinif_veri: sv,
+      gorunur: sinif === 'swing'
+        ? { adet: false, maliyet: false, tutar: false, agirlik: false }
+        : { adet: al('g_adet'), maliyet: al('g_maliyet'), tutar: al('g_tutar'), agirlik: al('g_agirlik') },
+    });
+  }
+
+  if (!govde.ticker) { if (durum) durum.textContent = 'Ticker gerekli.'; return; }
+  if (id) govde.id = Number(id);
+  if (durum) durum.textContent = 'Kaydediliyor…';
+  try {
+    await pfIstek(id ? 'PUT' : 'POST', govde);
+    pfFormKapat();
+    await loadPortfoyAdmin();
+  } catch (e) {
+    if (durum) durum.textContent = '⚠ ' + e.message;
+  }
+}
+
+async function pfSil(tablo, id, ticker) {
+  if (!confirm(`${ticker} kalıcı olarak silinsin mi? Bu geri alınamaz.\n\nPozisyon kapandıysa silmek yerine "Durum: Kapalı" yapmak geçmişi korur.`)) return;
+  try {
+    await pfIstek('DELETE', { tablo, id });
+    await loadPortfoyAdmin();
+  } catch (e) {
+    const d = document.getElementById('pfDurum'); if (d) d.textContent = '⚠ ' + e.message;
+  }
+}

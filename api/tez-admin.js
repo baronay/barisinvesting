@@ -99,6 +99,68 @@ export default async function handler(req, res) {
     return res.status(200).send(tez ? metaYerlestir(kabuk, tez) : kabuk);
   }
 
+  /* ── PORTFÖY YAPISI — HERKESE AÇIK OKUMA (auth YOK) ──────────────
+     GET /api/tez-admin?pub=1&entity=portfoy      → /portfoy sayfası
+
+     Tablolarda RLS açık ve anon/authenticated yetkileri geri alınmış
+     (sql/portfoy.sql): tabloya istemciden doğrudan ulaşılamıyor, bu uç
+     TEK KAPI. Ayıklama burada, sunucuda yapılıyor — istemcide gizlemek
+     ağ sekmesinden görüneceği için gizlemek sayılmaz.
+
+     Bu uçtan ÇIKMAYANLAR:
+       - swing pozisyonları (sistem dışı, yalnızca admin görür)
+       - kapanmış pozisyonlar
+       - gorunur bayrağı false olan para alanları: adet, maliyet,
+         tutar, ağırlık (dördü de varsayılan false)
+       - fiyat_elle, notlar, etiket testi cevabı
+     Yazma ve tam okuma uçları (entity=portfoy, pub YOK) aşağıda, ADMIN
+     AUTH duvarının ARKASINDA. Bu blok genel pub bloğundan önce duruyor
+     ki ?pub=1 isteği tez okumasına düşmesin. */
+  if (req.method === 'GET' && req.query.pub && req.query.entity === 'portfoy') {
+    try {
+      const v = await portfoyVerisi(headers);
+      if (v.hata) return res.status(v.kurulum ? 503 : 502).json({ error: v.hata, kurulum: v.kurulum || undefined });
+
+      const PARA = ['adet', 'maliyet', 'tutar', 'agirlik'];
+      const pozisyonlar = v.pozisyonlar
+        .filter(p => p.sinif !== 'swing' && p.durum === 'acik')
+        .map(p => {
+          const g = p.gorunur || {};
+          const sv = p.sinif_veri || {};
+          const cikti = {
+            ticker: p.ticker, piyasa: p.piyasa, sinif: p.sinif, alt_tip: p.alt_tip,
+            kova: p.kova, tez_id: p.tez_id, kontrol_tarihi: p.kontrol_tarihi,
+            fiyat: p.fiyat, para: p.para,
+            sinif_veri: {
+              kirilma: sv.kirilma, beklenen_getiri: sv.beklenen_getiri,
+              beklenen_deger: sv.beklenen_deger, ufuk_tarihi: sv.ufuk_tarihi,
+              satis_1: sv.satis_1, satis_2: sv.satis_2,
+              donduruldu: sv.donduruldu, donduruldu_tarih: sv.donduruldu_tarih,
+              donduruldu_not: sv.donduruldu_not, kirpma_kurali: sv.kirpma_kurali,
+              tavan: sv.tavan, ekleme_sarti: sv.ekleme_sarti,
+            },
+            uzaklik_1: p.uzaklik_1, uzaklik_2: p.uzaklik_2,
+          };
+          PARA.forEach(a => { if (g[a] === true) cikti[a] = p[a]; });
+          return cikti;
+        });
+
+      const kalite = v.kalite.map(k => ({
+        ticker: k.ticker, piyasa: k.piyasa, kova: k.kova, kova_tek: k.kova_tek,
+        izle_alt: k.izle_alt, izle_ust: k.izle_ust, olculu_alt: k.olculu_alt,
+        olculu_ust: k.olculu_ust, cekirdek_ust: k.cekirdek_ust,
+        kirilma: k.kirilma, kontrol_tarihi: k.kontrol_tarihi,
+        fiyat: k.fiyat, bant: k.bant, banda_uzaklik: k.banda_uzaklik,
+      }));
+
+      // 14 kadar ticker için Yahoo çağrısı var; her ziyaretçide tekrarlanmasın
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=900');
+      return res.status(200).json({ pozisyonlar, kalite, zaman: v.zaman });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+  }
+
   // ── PUBLIC OKUMA (auth gerekmez) ──────────────────────────────
   if (req.method === 'GET' && req.query.pub) {
     const { id, ticker } = req.query;
@@ -242,6 +304,65 @@ export default async function handler(req, res) {
   const auth = req.headers.authorization || '';
   if (auth !== `Bearer ${ADMIN_SECRET}`) {
     return res.status(401).json({ error: 'Yetkisiz' });
+  }
+
+  /* ── PORTFÖY YAPISI — ADMIN (auth duvarının ARKASINDA) ───────────
+     GET    ?entity=portfoy                      → her şey: swing, kapanmış,
+                                                  para alanları, notlar
+     POST   ?entity=portfoy  {tablo, ...alanlar} → ekle
+     PUT    ?entity=portfoy  {tablo, id, ...}    → güncelle
+     DELETE ?entity=portfoy  {tablo, id}         → sil
+     tablo: 'pozisyon' | 'kalite'
+
+     Yazılabilir alanlar BEYAZ LİSTEDE: gövdede ne gelirse gelsin yalnızca
+     bunlar tabloya gidiyor (id, olusturma gibi alanlar dışarıdan
+     değiştirilemiyor). */
+  if (req.query.entity === 'portfoy') {
+    if (req.method === 'GET') {
+      const v = await portfoyVerisi(headers);
+      if (v.hata) return res.status(v.kurulum ? 503 : 502).json({ error: v.hata, kurulum: v.kurulum || undefined });
+      return res.status(200).json(v);
+    }
+
+    const TABLO = { pozisyon: 'portfoy_pozisyonlar', kalite: 'portfoy_kalite' };
+    const ALANLAR = {
+      pozisyon: ['ticker', 'piyasa', 'sinif', 'alt_tip', 'kova', 'adet', 'maliyet', 'fiyat_elle',
+                 'tez_id', 'kontrol_tarihi', 'etiket_tarihi', 'etiket_cevap', 'sinif_veri',
+                 'gorunur', 'durum', 'sira', 'notlar'],
+      kalite:   ['ticker', 'piyasa', 'kova', 'izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust',
+                 'cekirdek_ust', 'kirilma', 'kontrol_tarihi', 'notlar', 'kova_tek', 'fiyat_elle', 'sira'],
+    };
+    const b = req.body || {};
+    const tur = b.tablo;
+    if (!TABLO[tur]) return res.status(400).json({ error: "tablo 'pozisyon' ya da 'kalite' olmali" });
+    const URL_T = `${SUPABASE_URL}/rest/v1/${TABLO[tur]}`;
+    const id = String(b.id || '').replace(/[^0-9]/g, '');
+
+    if (req.method === 'DELETE') {
+      if (!id) return res.status(400).json({ error: 'id gerekli' });
+      const r = await fetch(`${URL_T}?id=eq.${id}`, { method: 'DELETE', headers });
+      return r.ok ? res.status(200).json({ ok: true })
+                  : res.status(r.status).json({ error: 'silinemedi', detail: await r.text() });
+    }
+
+    const temiz = {};
+    for (const k of ALANLAR[tur]) if (k in b) temiz[k] = (b[k] === '' ? null : b[k]);
+    if ('ticker' in temiz) temiz.ticker = String(temiz.ticker || '').toUpperCase().replace(/[^A-Z0-9.]/g, '');
+
+    if (req.method === 'POST') {
+      if (!temiz.ticker) return res.status(400).json({ error: 'ticker gerekli' });
+      const r = await fetch(URL_T, { method: 'POST', headers, body: JSON.stringify(temiz) });
+      const d = await r.json();
+      return r.ok ? res.status(200).json(d) : res.status(r.status).json({ error: 'kaydedilemedi', detail: d });
+    }
+    if (req.method === 'PUT') {
+      if (!id) return res.status(400).json({ error: 'id gerekli' });
+      temiz.guncelleme = new Date().toISOString();
+      const r = await fetch(`${URL_T}?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(temiz) });
+      const d = await r.json();
+      return r.ok ? res.status(200).json(d) : res.status(r.status).json({ error: 'guncellenemedi', detail: d });
+    }
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   /* ── GÖMÜLÜ GÖRSEL GÖÇÜ (admin, tek seferlik) ──────────────────
@@ -529,6 +650,92 @@ async function appKabugu() {
    kopya duruyor ve göç ikinci kez çalıştırılsa yeniden yüklemiyor.
    Yükleme başarısız olursa gömülü hali OLDUĞU GİBİ bırakılıyor: yazı
    bozulmasın, en kötü ihtimalle eskisi kadar ağır kalsın. */
+/* ── PORTFÖY: VERİ + FİYAT + HESAP ────────────────────────────────
+   İki tabloyu okur, canlı fiyatı sitenin mevcut kaynağından (Yahoo —
+   ?price=1 ucuyla aynı) sunucuda çeker, ağırlık ve uzaklıkları hesaplar.
+   Hem admin hem herkese açık uç bunu kullanıyor; AYIKLAMA ÇAĞIRANIN İŞİ.
+
+   Ağırlık = pozisyon tutarı (USD) / açık pozisyonların USD toplamı.
+   BIST pozisyonları USDTRY ile dolara çevriliyor. Nakit dahil DEĞİL —
+   tablo nakit tutmuyor. Swing toplama giriyor: sistem dışı ama gerçek para.
+   Canlı fiyat gelmezse fiyat_elle kullanılıyor; o da yoksa hesap boş. */
+async function yahooFiyat(sym) {
+  try {
+    const r = await fetch(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1d`,
+      { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(5000) }
+    );
+    if (!r.ok) return null;
+    const d = await r.json();
+    const p = d?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    return (typeof p === 'number' && p > 0) ? p : null;
+  } catch (_) { return null; }
+}
+
+async function portfoyVerisi(headers) {
+  const oku = async (t) => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${t}?select=*&order=sira.asc,id.asc`, { headers });
+    if (!r.ok) {
+      const metin = await r.text();
+      return { hata: metin, kurulum: /does not exist|42P01|PGRST205|Could not find the table/i.test(metin) };
+    }
+    return { satirlar: await r.json() };
+  };
+  const [P, K] = await Promise.all([oku('portfoy_pozisyonlar'), oku('portfoy_kalite')]);
+  if (P.hata || K.hata) {
+    const kurulum = !!(P.kurulum || K.kurulum);
+    return { hata: kurulum ? 'Tablolar kurulmamis: sql/portfoy.sql calistirilmali' : 'okunamadi', kurulum };
+  }
+  const poz = P.satirlar || [], kal = K.satirlar || [];
+
+  // Fiyatlar: sembolleri tekilleştir, paralel çek
+  const sem = (t, p) => (p === 'BIST' ? t + '.IS' : t);
+  const istek = new Set([...poz, ...kal].map(x => sem(x.ticker, x.piyasa)));
+  if (poz.some(p => p.piyasa === 'BIST')) istek.add('USDTRY=X');
+  const fiyat = {};
+  await Promise.all([...istek].map(async s => { fiyat[s] = await yahooFiyat(s); }));
+  const usdtry = fiyat['USDTRY=X'] || null;
+  const say = (x) => (x === null || x === undefined || x === '' ? null : Number(x));
+
+  let toplam = 0;
+  for (const p of poz) {
+    const canli = fiyat[sem(p.ticker, p.piyasa)];
+    p.fiyat = canli ?? say(p.fiyat_elle);
+    p.fiyat_kaynak = canli ? 'canli' : (p.fiyat_elle != null ? 'elle' : null);
+    p.para = p.piyasa === 'BIST' ? 'TRY' : 'USD';
+    const adet = say(p.adet);
+    p.tutar = (adet && p.fiyat) ? adet * p.fiyat : null;
+    p.tutar_usd = p.tutar == null ? null
+      : (p.piyasa === 'BIST' ? (usdtry ? p.tutar / usdtry : null) : p.tutar);
+    if (p.durum === 'acik' && p.tutar_usd) toplam += p.tutar_usd;
+    const sv = p.sinif_veri || {};
+    const s1 = say(sv.satis_1), s2 = say(sv.satis_2);
+    p.uzaklik_1 = (s1 && p.fiyat) ? (s1 - p.fiyat) / p.fiyat : null;   // satış seviyesine kalan yol
+    p.uzaklik_2 = (s2 && p.fiyat) ? (s2 - p.fiyat) / p.fiyat : null;
+  }
+  for (const p of poz) {
+    p.agirlik = (p.durum === 'acik' && p.tutar_usd && toplam) ? p.tutar_usd / toplam : null;
+  }
+
+  // Kalite listesi: hangi bantta, değilse izle bandına inmek için gereken düşüş
+  for (const k of kal) {
+    const canli = fiyat[sem(k.ticker, k.piyasa)];
+    k.fiyat = canli ?? say(k.fiyat_elle);
+    const f = k.fiyat, iu = say(k.izle_ust), ou = say(k.olculu_ust), cu = say(k.cekirdek_ust);
+    if (!f || !iu)          { k.bant = null;       k.banda_uzaklik = null; }
+    else if (cu && f <= cu) { k.bant = 'cekirdek'; k.banda_uzaklik = 0; }
+    else if (ou && f <= ou) { k.bant = 'olculu';   k.banda_uzaklik = 0; }
+    else if (f <= iu)       { k.bant = 'izle';     k.banda_uzaklik = 0; }
+    else                    { k.bant = 'ustunde';  k.banda_uzaklik = (f - iu) / f; }
+  }
+  // Banda en yakından en uzağa; bant içindekiler en başta, en derin bant önce
+  const anahtar = (k) => k.bant === 'cekirdek' ? -3 : k.bant === 'olculu' ? -2
+                       : k.bant === 'izle' ? -1 : (k.banda_uzaklik ?? 99);
+  kal.sort((a, b) => anahtar(a) - anahtar(b));
+
+  return { pozisyonlar: poz, kalite: kal, usdtry, zaman: new Date().toISOString() };
+}
+
 const GOMULU_DESEN = /data:image\/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=\s]+/g;
 
 async function gomuluGorselleriTasi(html) {
