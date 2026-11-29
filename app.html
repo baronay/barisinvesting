@@ -8815,8 +8815,7 @@ function garpAnalizAc(ticker) {
   /* ── PORTFÖY YAPISI (/portfoy) ────────────────────────────────────
      Veri: GET /api/tez-admin?pub=1&entity=portfoy (yetkisiz). Swing ve
      para alanları SUNUCUDA ayıklanıyor; burada yalnızca gelen çiziliyor.
-     Bir para alanı yanıtta varsa (admin o pozisyon için görünür yaptıysa)
-     o sütun açılıyor, yoksa sütun hiç çizilmiyor. */
+     Adet/maliyet/tutar/ağırlık sunucudan hiç gelmiyor. */
   const PF_SINIF = [
     ['cekirdek', 'Çekirdek',        'Kalıcı bileşikleyiciler · fiyat yüzünden kırpılmaz'],
     ['firsat',   'Fırsat',          'Aktif yönetilir · iki kademeli satış'],
@@ -8825,13 +8824,12 @@ function garpAnalizAc(ticker) {
   const PF_KOVA = { AI:'AI', saglik:'Sağlık', odeme_veri:'Ödeme / veri', turkiye:'Türkiye' };
   const PF_ALT  = { yanlis_fiyatlama:'Yanlış fiyatlama', onarim:'Onarım hikâyesi', is_modeli_degisen:'İş modeli değişen' };
   const PF_BANT = { cekirdek:'Çekirdek bandında', olculu:'Ölçülü giriş bandında', izle:'İzle bandında' };
-  const PF_PARA = ['adet', 'maliyet', 'tutar', 'agirlik'];
 
   function pfSayi(x, ond){ if (x == null || isNaN(x)) return '—'; return Number(x).toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond }); }
   function pfFiyat(x, para){ if (x == null || x === '' || isNaN(x)) return '—'; return (para === 'TRY' ? '₺' : '$') + pfSayi(x, Number(x) >= 1000 ? 0 : 2); }
   function pfYuzde(x, isaret){ if (x == null || isNaN(x)) return '—'; const v = x * 100; return (isaret && v > 0 ? '+' : '') + '%' + v.toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
 
-  function pfSatir(p, sinif, para){
+  function pfSatir(p, sinif){
     const sv = p.sinif_veri || {};
     const alt = PF_ALT[p.alt_tip] ? `<div class="pf-soluk">${esc(PF_ALT[p.alt_tip])}</div>` : '';
     const seviye = (s, u) => (s == null || s === '') ? '<span class="pf-soluk">—</span>'
@@ -8847,10 +8845,6 @@ function garpAnalizAc(ticker) {
       <td data-l="Fiyat" class="pf-sayi">${pfFiyat(p.fiyat, p.para)}</td>
       ${sinif === 'firsat' ? `<td data-l="1. satış">${seviye(sv.satis_1, p.uzaklik_1)}</td><td data-l="2. satış">${seviye(sv.satis_2, p.uzaklik_2)}</td><td data-l="Durum">${durum}</td>` : ''}
       ${sinif === 'tematik' ? `<td data-l="Tavan" class="pf-sayi">${sv.tavan != null && sv.tavan !== '' ? '%' + esc(sv.tavan) : '—'}</td>` : ''}
-      ${para.includes('adet')    ? `<td data-l="Adet" class="pf-sayi">${pfSayi(p.adet, 0)}</td>` : ''}
-      ${para.includes('maliyet') ? `<td data-l="Maliyet" class="pf-sayi">${pfFiyat(p.maliyet, p.para)}</td>` : ''}
-      ${para.includes('tutar')   ? `<td data-l="Tutar" class="pf-sayi">${pfFiyat(p.tutar, p.para)}</td>` : ''}
-      ${para.includes('agirlik') ? `<td data-l="Ağırlık" class="pf-sayi">${pfYuzde(p.agirlik)}</td>` : ''}
       <td data-l="Tez">${tez}</td>
     </tr>`;
     /* Not: mobilde td bir flex satırı (solda etiket, sağda değer). Hücre
@@ -8875,15 +8869,12 @@ function garpAnalizAc(ticker) {
     for (const [sinif, ad, aciklama] of PF_SINIF) {
       const liste = poz.filter(p => p.sinif === sinif);
       if (!liste.length) continue;
-      const para = PF_PARA.filter(a => liste.some(p => p[a] != null));
       html += `<div class="pf-bolum"><h2>${esc(ad)}</h2><span>${esc(aciklama)}</span></div>
         <div class="pf-tablo-sar"><table class="pf-tablo"><thead><tr>
           <th>Hisse</th><th>Kova</th><th>Fiyat</th>
           ${sinif === 'firsat' ? '<th>1. satış</th><th>2. satış</th><th>Durum</th>' : ''}
           ${sinif === 'tematik' ? '<th>Tavan</th>' : ''}
-          ${para.includes('adet') ? '<th>Adet</th>' : ''}${para.includes('maliyet') ? '<th>Maliyet</th>' : ''}
-          ${para.includes('tutar') ? '<th>Tutar</th>' : ''}${para.includes('agirlik') ? '<th>Ağırlık</th>' : ''}
-          <th>Tez</th></tr></thead><tbody>${liste.map(p => pfSatir(p, sinif, para)).join('')}</tbody></table></div>`;
+          <th>Tez</th></tr></thead><tbody>${liste.map(p => pfSatir(p, sinif)).join('')}</tbody></table></div>`;
     }
 
     const kal = d.kalite || [];

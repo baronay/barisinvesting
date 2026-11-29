@@ -121,11 +121,11 @@ export default async function handler(req, res) {
       const v = await portfoyVerisi(headers);
       if (v.hata) return res.status(v.kurulum ? 503 : 502).json({ error: v.hata, kurulum: v.kurulum || undefined });
 
-      const PARA = ['adet', 'maliyet', 'tutar', 'agirlik'];
+      // Adet, maliyet, tutar ve ağırlık HİÇBİR koşulda bu uçtan çıkmaz:
+      // gerçek portföy büyüklüğü/ağırlığı yalnızca admin ucunda görünür.
       const pozisyonlar = v.pozisyonlar
         .filter(p => p.sinif !== 'swing' && p.durum === 'acik')
         .map(p => {
-          const g = p.gorunur || {};
           const sv = p.sinif_veri || {};
           const cikti = {
             ticker: p.ticker, piyasa: p.piyasa, sinif: p.sinif, alt_tip: p.alt_tip,
@@ -141,7 +141,6 @@ export default async function handler(req, res) {
             },
             uzaklik_1: p.uzaklik_1, uzaklik_2: p.uzaklik_2,
           };
-          PARA.forEach(a => { if (g[a] === true) cikti[a] = p[a]; });
           return cikti;
         });
 

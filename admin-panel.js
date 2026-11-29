@@ -1301,7 +1301,6 @@ function pfCiz() {
   const kok = document.getElementById('pfListe');
   if (!kok || !_pf) return;
   const uy = pfUyarilar(_pf.pozisyonlar);
-  const gor = g => ['adet', 'maliyet', 'tutar', 'agirlik'].filter(a => g && g[a]).map(a => a[0].toUpperCase()).join('') || '—';
 
   const pozSatir = p => {
     const sv = p.sinif_veri || {};
@@ -1319,7 +1318,6 @@ function pfCiz() {
       <td>${pfFmt(p.fiyat, p.para)}${p.fiyat_kaynak === 'elle' ? ' <span title="Canlı fiyat alınamadı, elle girilen kullanılıyor" style="opacity:.6">(elle)</span>' : ''}</td>
       <td>${pfPct(p.agirlik)} ${uyari}</td>
       <td>${satis}</td>
-      <td title="Herkese açık sayfada görünen para alanları: A=adet M=maliyet T=tutar A=ağırlık">${gor(p.gorunur)}</td>
       <td style="white-space:nowrap"><button class="admin-refresh" onclick="pfFormAc('pozisyon',${p.id})">Düzenle</button>
         <button class="admin-refresh" onclick="pfSil('pozisyon',${p.id},'${pfEsc(p.ticker)}')" style="margin-left:4px;color:#f08080">Sil</button></td>
     </tr>`;
@@ -1344,7 +1342,7 @@ function pfCiz() {
 
   kok.innerHTML = `
     <div style="overflow-x:auto;"><table class="admin-user-table pf-adm-tablo">
-      <thead><tr><th>Hisse</th><th>Sınıf</th><th>Kova</th><th>Adet</th><th>Maliyet</th><th>Fiyat</th><th>Ağırlık</th><th>Satış / Swing</th><th>Açık</th><th></th></tr></thead>
+      <thead><tr><th>Hisse</th><th>Sınıf</th><th>Kova</th><th>Adet</th><th>Maliyet</th><th>Fiyat</th><th>Ağırlık</th><th>Satış / Swing</th><th></th></tr></thead>
       <tbody>${_pf.pozisyonlar.map(pozSatir).join('') || '<tr><td colspan="10" style="padding:12px;opacity:.6">Pozisyon yok.</td></tr>'}</tbody>
     </table></div>
     <div style="font-size:9px;font-family:'JetBrains Mono',monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:4px 0 6px;">Kalite listesi — banda en yakından en uzağa</div>
@@ -1441,13 +1439,6 @@ function pfFormAc(tablo, id) {
       <label>Hedef<input name="sv_hedef" type="number" step="any" value="${val(sv.hedef)}"></label>
     </div></fieldset>
 
-    <fieldset data-sinif="cekirdek firsat tematik"><legend>/portfoy sayfasında görünsün</legend>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        ${[['adet', 'Adet'], ['maliyet', 'Maliyet'], ['tutar', 'Tutar'], ['agirlik', 'Ağırlık']]
-          .map(([k, a]) => `<label class="kutu"><input name="g_${k}" type="checkbox"${g[k] ? ' checked' : ''}> ${a}</label>`).join('')}
-      </div>
-      <div style="font-size:10px;opacity:.6;margin-top:6px;">Varsayılan: hiçbiri. Not: tutar açıkken fiyattan adet hesaplanabilir.</div>
-    </fieldset>
 
     <label style="display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:8.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;">Not<textarea name="notlar" style="min-height:44px">${val(v.notlar)}</textarea></label>
     ${kovaListe}
@@ -1526,9 +1517,8 @@ async function pfKaydet() {
       etiket_tarihi: al('etiket_tarihi') || null, etiket_cevap: al('etiket_cevap') || null,
       durum: al('durum'), sira: sayi('sira') || 0, notlar: al('notlar') || null,
       sinif_veri: sv,
-      gorunur: sinif === 'swing'
-        ? { adet: false, maliyet: false, tutar: false, agirlik: false }
-        : { adet: al('g_adet'), maliyet: al('g_maliyet'), tutar: al('g_tutar'), agirlik: al('g_agirlik') },
+      // Para alanları herkese açık sayfada hiç gösterilmiyor (sunucu da göndermiyor)
+      gorunur: { adet: false, maliyet: false, tutar: false, agirlik: false },
     });
   }
 
