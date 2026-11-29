@@ -3319,9 +3319,10 @@ body.pr-kilit{overflow:hidden;}
     border-bottom:1px solid var(--portal-border);}
 
   /* Sekme şeridi: ana sayfadaki .mob-sek ölçüleri */
-  .pt-topnav{padding:0 6px;border-top:none;}
-  .pt-topnav .pt-sec-link{font-size:14px;font-weight:600;padding:11px 14px;
-    color:var(--cream2);}
+  /* 5 bölüm sekmesi 375px'e sığsın; Terminal sağa kaydırınca */
+  .pt-topnav{padding:0;border-top:none;}
+  .pt-topnav .pt-sec-link{font-size:13.5px;font-weight:600;padding:11px 7px;
+    margin-right:0!important;color:var(--cream2);}
   .pt-topnav .pt-enter{background:none;border:none;box-shadow:none;border-radius:0;
     color:var(--accent);font-family:var(--font);font-size:14px;font-weight:600;
     letter-spacing:0;text-transform:none;padding:11px 14px;margin:0!important;}
