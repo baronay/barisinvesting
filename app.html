@@ -2543,28 +2543,6 @@ body:not(.route-terminal) #loadingOv{display:none !important;}
   .tzk-p,.tzk-durum{padding-right:11px;margin-right:11px;}
 }
 
-/* ── 3 DAKİKADA TEZ ──
-   Gazetedeki "dek" mantığı: uzun yazının önünde duran, tek bakışta
-   okunan özet. Etiketler solda sabit sütunda, cümleler sağda; göz
-   satır satır tarayabilsin. "Tez nerede kırılır" ayrı vurguda çünkü
-   tezin en değerli cümlesi o. */
-.uc-dk{margin:22px 0 26px;border:1px solid var(--portal-border-s);border-left:2px solid var(--accent);border-radius:12px;background:linear-gradient(165deg,rgba(194,173,132,.05),rgba(16,21,30,.5) 65%);padding:16px 20px 6px;}
-.uc-dk-bas{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--portal-border);}
-.uc-dk-t{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);}
-.uc-dk-i{font-family:var(--font-mono);font-size:9px;letter-spacing:.8px;color:var(--cream2);opacity:.5;}
-.uc-dk-s,.uc-dk-kir{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid var(--portal-border);}
-.uc-dk-s:last-of-type{border-bottom:none;}
-.uc-dk-ad{font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--cream2);opacity:.7;padding-top:3px;}
-.uc-dk-v{font-size:14px;line-height:1.65;color:var(--cream);}
-.uc-dk-kir{border-top:1px solid var(--portal-border);border-bottom:none;margin-top:2px;background:rgba(194,173,132,.05);margin-left:-20px;margin-right:-20px;padding:13px 20px;border-radius:0 0 10px 10px;}
-.uc-dk-kir .uc-dk-ad{color:var(--accent);opacity:1;}
-.uc-dk-kir .uc-dk-v{color:var(--cream);}
-@media(max-width:640px){
-  .uc-dk{padding:14px 16px 4px;margin:18px 0 22px;}
-  .uc-dk-s,.uc-dk-kir{grid-template-columns:1fr;gap:4px;padding:10px 0;}
-  .uc-dk-kir{margin-left:-16px;margin-right:-16px;padding:12px 16px;}
-  .uc-dk-v{font-size:13.5px;}
-}
 
 /* ── Yazı sonu abonelik kutusu ──
    Kapı kaldırıldı: metni söndüren body.tzo-kilitli kuralları kalktı.
@@ -7698,27 +7676,6 @@ function garpAnalizAc(ticker) {
     }catch(_){ el.remove(); }
   }
 
-  /* ── 3 DAKİKADA TEZ ─────────────────────────────────────────────
-     Tezler makale uzunluğunda; giriş bariyerini bu kutu düşürüyor.
-     Alanlar tezin kendi metninden çıkarılıp veritabanında duruyor
-     (api/tez-ozet.js), yani okurken üretilmiyor. Alan boşsa kutu hiç
-     çizilmiyor — yarım dolu bir kutu göstermektense hiç göstermemek. */
-  function ucDakikaHTML(tez){
-    const satirlar = [
-      ['Boğa tarafı',   tez.ozet_boga],
-      ['Ayı tarafı',    tez.ozet_ayi],
-      ['Benim farkım',  tez.ozet_fark],
-      ['Fiyat',         tez.ozet_fiyat],
-    ].filter(([, v]) => v && v.trim() && v.trim() !== '—');
-    const kirilma = (tez.ozet_kirilma || '').trim();
-    if (!satirlar.length && (!kirilma || kirilma === '—')) return '';
-    return `<div class="uc-dk">
-      <div class="uc-dk-bas"><span class="uc-dk-t">3 dakikada tez</span><span class="uc-dk-i">tamamı aşağıda</span></div>
-      ${satirlar.map(([ad, v]) => `<div class="uc-dk-s"><span class="uc-dk-ad">${ad}</span><span class="uc-dk-v">${esc(v)}</span></div>`).join('')}
-      ${(kirilma && kirilma !== '—') ? `<div class="uc-dk-kir"><span class="uc-dk-ad">Tez nerede kırılır</span><span class="uc-dk-v">${esc(kirilma)}</span></div>` : ''}
-    </div>`;
-  }
-
   /* ── MAKALE → TERMİNAL KÖPRÜSÜ ──────────────────────────────────
      Tezdeki hisseyi terminalde açar. Analizi OTOMATİK BAŞLATMIYOR —
      analiz kredi harcıyor, yalnızca arama kutusu dolduruluyor,
@@ -8453,7 +8410,7 @@ function garpAnalizAc(ticker) {
         ${tez.ozet ? `<p class="tzo-lede">${esc(tez.ozet)}</p>` : ''}
         ${kat==='tez' ? kunyeHTML(tez, guncellemeler) : ''}
         ${tez.ticker ? terminalWidgetHTML(tez) : ''}
-        ${ucDakikaHTML(tez)}
+
         ${tezPanelleriHTML(guncellemeler, tarih, icerik, govdeAd)}
 
 
