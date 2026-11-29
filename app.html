@@ -2304,9 +2304,15 @@ body.route-portfoy  #portfoyRoot{display:block;}
 #portfoyRoot .pfs-card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;border-radius:0 2px 2px 0;background:var(--c);opacity:.9}
 #portfoyRoot .pfs-card::after{content:"";position:absolute;right:-40%;top:-70%;width:90%;height:150%;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent);opacity:0;transition:opacity .35s}
-#portfoyRoot .pfs-card:hover{transform:translateY(-3px);border-color:var(--line-h);background:var(--card2);box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 0 1px rgba(194,173,132,.06)}
-#portfoyRoot .pfs-card:hover::after{opacity:1}
+#portfoyRoot .pfs-card.tezli:hover{transform:translateY(-2px);border-color:rgba(194,173,132,.38);background:var(--card2);box-shadow:0 16px 44px rgba(0,0,0,.42),0 0 0 1px rgba(194,173,132,.08)}
+#portfoyRoot .pfs-card.tezli:hover::after{opacity:1}
 #portfoyRoot .pfs-card > *{position:relative;z-index:1}
+#portfoyRoot .pfs-card > .pfs-ortu{position:absolute;inset:0;z-index:2;border-radius:inherit;cursor:pointer}
+#portfoyRoot .pfs-card > .pfs-alt{position:relative;z-index:3;display:block;margin-top:12px;border-top:1px solid var(--line);min-height:34px}
+#portfoyRoot .pfs-alt details{display:block}
+#portfoyRoot .pfs-tezoku{position:absolute;top:0;right:0;padding:8px 0 8px 18px;font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--accent);text-decoration:none;white-space:nowrap;transition:color .2s,transform .2s}
+#portfoyRoot .pfs-tezoku:hover{color:#d8c49a;transform:translateX(2px)}
+#portfoyRoot .pfs-tezoku:focus-visible,#portfoyRoot .pfs-card summary:focus-visible{outline:1px solid var(--accent);outline-offset:3px;border-radius:4px}
 #portfoyRoot .pfs-card.pfs-hedef{animation:pfsHedef 2.4s ease-out 1}
 @keyframes pfsHedef{0%,35%{border-color:rgba(194,173,132,.7);box-shadow:0 0 0 1px rgba(194,173,132,.45),0 0 32px rgba(194,173,132,.28)}100%{border-color:var(--line);box-shadow:none}}
 #portfoyRoot .pfs-top{display:flex;align-items:center;gap:12px}
@@ -2314,12 +2320,12 @@ body.route-portfoy  #portfoyRoot{display:block;}
    koyu logoları da okunur tutuyor */
 #portfoyRoot .pfs-logo{flex:none;width:52px;height:40px;border-radius:10px;background:#f6f3ec;display:flex;align-items:center;justify-content:center;overflow:hidden;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.25);transition:transform .25s}
-#portfoyRoot .pfs-card:hover .pfs-logo{transform:scale(1.04)}
+#portfoyRoot .pfs-card.tezli:hover .pfs-logo{transform:scale(1.04)}
 #portfoyRoot .pfs-logo img{max-width:42px;max-height:30px;width:auto;height:auto;object-fit:contain}
 #portfoyRoot .pfs-logo.ph{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);color:var(--c);font-family:var(--font-mono);font-weight:600;font-size:16px}
 #portfoyRoot .pfs-id{flex:1;min-width:0}
 #portfoyRoot .pfs-tk{font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:.5px;color:var(--cream);text-decoration:none;transition:color .2s}
-#portfoyRoot a.pfs-tk:hover{color:var(--accent)}
+#portfoyRoot .pfs-card.tezli:hover .pfs-tk{color:var(--accent)}
 #portfoyRoot .pfs-meta{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #portfoyRoot .pfs-px{font-family:var(--font-mono);font-weight:500;font-size:16px;color:var(--cream)}
 
@@ -2348,8 +2354,8 @@ body.route-portfoy  #portfoyRoot{display:block;}
 #portfoyRoot .pfs-pill.ok{color:#10B981;border-color:rgba(16,185,129,.45)}
 
 /* detay */
-#portfoyRoot .pfs-card details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-#portfoyRoot .pfs-card summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;user-select:none;transition:color .2s}
+#portfoyRoot .pfs-card details{margin:0;border:0;padding:0}
+#portfoyRoot .pfs-card summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;padding:8px 18px 8px 0;user-select:none;transition:color .2s}
 #portfoyRoot .pfs-card summary:hover,#portfoyRoot .pfs-card details[open] summary{color:var(--accent)}
 #portfoyRoot .pfs-card summary::-webkit-details-marker{display:none}
 #portfoyRoot .pfs-card summary::after{content:"▾";font-size:10px;transition:transform .2s}
@@ -2385,8 +2391,10 @@ body.route-portfoy #portfoyRoot .pfs-card{animation:pfxUp .55s cubic-bezier(.4,0
   #portfoyRoot .pfs-cls span{font-size:12px}
   #portfoyRoot .pfs-grid{grid-template-columns:1fr;gap:9px}
   #portfoyRoot .pfs-card{padding:14px 14px 10px 16px}
-  #portfoyRoot .pfs-card:hover{transform:none}
+  #portfoyRoot .pfs-card.tezli:hover{transform:none}
   #portfoyRoot .pfs-rl{margin:15px 0 10px}
+  #portfoyRoot .pfs-card summary{padding:11px 22px 11px 0}
+  #portfoyRoot .pfs-tezoku{padding:11px 0 11px 22px;font-size:13px}
 }
 
 /* ── Premium giriş animasyonları (landing'den) ── */
@@ -7774,6 +7782,8 @@ function garpAnalizAc(ticker) {
   document.addEventListener('click', function(e){
     const el = e.target.closest('[data-route]');
     if (!el) return;
+    // Ctrl/Cmd/Shift+tık: tarayıcı yeni sekmede/pencerede açsın (href'li bağlantılarda)
+    if ((e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) && el.getAttribute('href')) return;
     e.preventDefault();
     navigate(el.getAttribute('data-route'));
   });
@@ -9027,9 +9037,7 @@ function garpAnalizAc(ticker) {
     return `<div class="pfs-logo"><img src="${esc(src)}" data-yedek="${esc(yedek.join('|'))}" data-ilk="${esc(tk.charAt(0) || '?')}" alt="${esc(tk)} logosu" width="42" height="30" loading="lazy" decoding="async" onerror="__pfsLogoHata(this)"></div>`;
   }
   function pfsHead(d, meta, para){
-    const tk = d.tez_id
-      ? `<a class="pfs-tk" data-route="/tez/${d.tez_id}" href="/tez/${d.tez_id}">${esc(d.ticker)}</a>`
-      : `<span class="pfs-tk">${esc(d.ticker)}</span>`;
+    const tk = `<span class="pfs-tk">${esc(d.ticker)}</span>`;
     return `<div class="pfs-top">${pfsLogo(d)}<div class="pfs-id">${tk}<div class="pfs-meta">${meta}</div></div><div class="pfs-px">${d.fiyat != null ? pfSeviye(d.fiyat, para) : '—'}</div></div>`;
   }
   function pfsRuler(lo, hi, zones, px){
@@ -9045,7 +9053,17 @@ function garpAnalizAc(ticker) {
     const r = rows.filter(x => x && x[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
     return r ? `<details><summary>Detay</summary><dl class="pfs-dl">${r}</dl></details>` : '';
   }
-  const pfsTez = d => d.tez_id ? `<a data-route="/tez/${d.tez_id}" href="/tez/${d.tez_id}">Tezi oku →</a>` : null;
+  /* Tezli kart: kartın tamamını kaplayan gerçek bir bağlantı (pfs-ortu) —
+     tık SPA ile, Ctrl/Cmd+tık ve orta tık tarayıcının kendisiyle yeni sekmede.
+     Alt satır (Detay + "Tezi oku →") bu katmanın ÜSTÜNDE: oraya dokunmak
+     yalnızca detayı açar/kapatır ya da bağlantıya gider. */
+  const pfsOrtu = d => d.tez_id
+    ? `<a class="pfs-ortu" href="/tez/${d.tez_id}" data-route="/tez/${d.tez_id}" tabindex="-1" aria-hidden="true"></a>` : '';
+  function pfsAlt(d, rows){
+    const det = pfsDetay(rows);
+    const tez = d.tez_id ? `<a class="pfs-tezoku" href="/tez/${d.tez_id}" data-route="/tez/${d.tez_id}">Tezi oku →</a>` : '';
+    return (det || tez) ? `<div class="pfs-alt">${det}${tez}</div>` : '';
+  }
   const pfsYuzdeAd = v => '%' + String(v).replace('.', ',');
   function pfsTavan(d){
     const sv = d.sinif_veri || {};
@@ -9067,11 +9085,11 @@ function garpAnalizAc(ticker) {
   const pfsMeta = d => esc(d.piyasa) + ((PF_KOVA[d.kova] || d.kova) ? ' · ' + esc(PF_KOVA[d.kova] || d.kova) : '');
 
   function pfsCekirdek(d){
-    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--core)">
+    return `<article class="pfs-card${d.tez_id ? ' tezli' : ''}" id="${pfsCapa(d.ticker)}" style="--c:var(--core)">${pfsOrtu(d)}
       ${pfsHead(d, pfsMeta(d), d.para)}
       <div class="pfs-band">Fiyat yüzünden satılmaz. Tek çıkış sebebi işin bozulması.</div>
       <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Taşınıyor', 'on')}</div>
-      ${pfsDetay([['Not', d.aciklama ? esc(d.aciklama) : null], ['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)], ['Tez', pfsTez(d)]])}
+      ${pfsAlt(d, [['Not', d.aciklama ? esc(d.aciklama) : null], ['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)]])}
     </article>`;
   }
 
@@ -9094,18 +9112,17 @@ function garpAnalizAc(ticker) {
       lv = `<i>Kademeler</i> <b>Hesaplanacak</b>`;
     }
     const buy = pfAlimBolge(d);
-    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--opp)">
+    return `<article class="pfs-card${d.tez_id ? ' tezli' : ''}" id="${pfsCapa(d.ticker)}" style="--c:var(--opp)">${pfsOrtu(d)}
       ${pfsHead(d, pfsMeta(d), para)}
       ${mid}
       <div class="pfs-row"><span class="pfs-lv">${lv}</span>${pfsHap(d, 'Aktif', 'on')}</div>
-      ${pfsDetay([
+      ${pfsAlt(d, [
         ['2. kademe', s.satis_2 != null ? `${pfKademeDeger(d, 2)}${d.uzaklik_2 != null ? ' · ' + pfYuzde(d.uzaklik_2, true) : ''}` : (s.satis_1 != null ? '—' : null)],
         ['Alım bandı', buy.length ? buy.map(z => z.from != null ? `${pfSeviye(z.from, para, true)}–${pfSeviye(z.to, para, true)}` : `${pfSeviye(z.to, para, true)} altı`).join(' · ') : null],
         ['Azami ağırlık', pfsTavan(d)],
         ['Not', d.aciklama ? esc(d.aciklama) : null],
         ['Kontrol', pfsKontrol(d)],
         ['Güncellendi', pfsGuncel(d)],
-        ['Tez', pfsTez(d)],
       ])}
     </article>`;
   }
@@ -9115,11 +9132,11 @@ function garpAnalizAc(ticker) {
     // Tasarımdaki tematik kart: başlık → şerit → azami ağırlık + durum. Not boşsa
     // şerit yine dursun (sınıfın kuralıyla)
     const not = d.aciklama || sv.ekleme_sarti || 'Küçük ve kontrollü bahis · ekleme yalnızca yazılı şartla';
-    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--them)">
+    return `<article class="pfs-card${d.tez_id ? ' tezli' : ''}" id="${pfsCapa(d.ticker)}" style="--c:var(--them)">${pfsOrtu(d)}
       ${pfsHead(d, pfsMeta(d), d.para)}
       <div class="pfs-band">${esc(not)}</div>
       <div class="pfs-row"><span class="pfs-lv"><i>Azami ağırlık</i> <b>${pfsTavan(d) || '—'}</b></span>${pfsHap(d, 'Aktif', 'on')}</div>
-      ${pfsDetay([['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)], ['Tez', pfsTez(d)]])}
+      ${pfsAlt(d, [['Kontrol', pfsKontrol(d)], ['Güncellendi', pfsGuncel(d)]])}
     </article>`;
   }
 
@@ -9138,11 +9155,11 @@ function garpAnalizAc(ticker) {
     const hap = d.yeniden_hesapla ? '<span class="pfs-pill wait">Yeniden hesaplanıyor</span>'
       : `<span class="pfs-pill ${est ? 'wait' : 'ok'}">${est ? 'Tahmini' : 'Teyitli'}</span>`;
     const not = [d.kova_tek ? 'Kovadan tek pozisyon' : null, d.aciklama || null].filter(Boolean).join(' · ');
-    return `<article class="pfs-card" id="${pfsCapa(d.ticker)}" style="--c:var(--qual)">
+    return `<article class="pfs-card${d.tez_id ? ' tezli' : ''}" id="${pfsCapa(d.ticker)}" style="--c:var(--qual)">${pfsOrtu(d)}
       ${pfsHead(d, esc(PF_KOVA[d.kova] || d.kova || ''), para)}
       ${mid}
       <div class="pfs-row"><span class="pfs-lv"><i>İzle bandı</i> <b>${pfAralik(izleAlt, i, para)}</b>${uzak}</span>${hap}</div>
-      ${pfsDetay([
+      ${pfsAlt(d, [
         ['Ölçülü giriş', pfAralik(olcAlt, o, para)],
         ['Çekirdek', `${pfSeviye(c, para, true)} altı`],
         ['Azami ağırlık', d.tavan != null && d.tavan !== '' ? pfsYuzdeAd(d.tavan) : null],

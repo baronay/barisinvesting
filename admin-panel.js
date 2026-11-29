@@ -1410,6 +1410,7 @@ function pfFormAc(tablo, id, onDolgu) {
         <label>Yeniden hesaplama eşiği<input name="esik" type="number" step="any" value="${val(v.esik)}" placeholder="${v.izle_ust ? 'vars. ' + (Math.round(v.izle_ust * 110) / 100) : 'vars. izle üst × 1,10'}"></label>
         <label>Seviyeler güncellendi<input name="seviye_guncelleme" type="date" value="${val(v.seviye_guncelleme)}"></label>
         <label>Azami ağırlık %<input name="tavan" type="number" step="any" value="${val(v.tavan)}"></label>
+        <label>Bağlı tez (kart teze gider)<select name="tez_id"><option value="">— yok —</option></select></label>
         <label class="tam">Not (kartın detayında; "Kovadan tek pozisyon" ayrıca ekleniyor)<input name="aciklama" value="${val(v.aciklama)}"></label>
         <label class="tam">Logo adresi (boşsa otomatik logo)<input name="logo_url" value="${val(v.logo_url)}"></label>
         <label>Logo yükle<input type="file" accept="image/png,image/jpeg,image/webp" onchange="pfFormLogo(this)"></label>
@@ -1425,6 +1426,7 @@ function pfFormAc(tablo, id, onDolgu) {
       <div class="pf-af-alt"><button class="admin-refresh" onclick="pfKaydet()" style="color:#c2ad84;border-color:rgba(194,173,132,.5)">Kaydet</button>
         <button class="admin-refresh" onclick="pfFormKapat()">Vazgeç</button><span id="pfFormDurum" style="font-size:11px;opacity:.75"></span></div>
     </div>`;
+    pfTezleriDoldur(v.tez_id);
     return;
   }
 
@@ -1564,6 +1566,7 @@ async function pfKaydet() {
       bant_durumu: al('bant_durumu') === 'teyitli' ? 'teyitli' : 'tahmini',
       esik: sayi('esik'), seviye_guncelleme: al('seviye_guncelleme') || null,
       tavan: sayi('tavan'), aciklama: al('aciklama') || null, logo_url: al('logo_url') || null,
+      tez_id: sayi('tez_id'),
     });
   } else {
     const sinif = al('sinif');

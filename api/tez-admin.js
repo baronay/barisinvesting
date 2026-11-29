@@ -161,6 +161,7 @@ export default async function handler(req, res) {
         bant_durumu: k.bant_durumu, seviye_guncelleme: k.seviye_guncelleme || null,
         yeniden_hesapla: k.yeniden_hesapla,
         tavan: k.tavan ?? null, aciklama: k.aciklama || null, logo_url: k.logo_url || null,
+        tez_id: k.tez_id ?? null,
       }));
 
       // 14 kadar ticker için Yahoo çağrısı var; her ziyaretçide tekrarlanmasın
@@ -360,7 +361,7 @@ export default async function handler(req, res) {
                  'gorunur', 'durum', 'sira', 'notlar', 'seviye_guncelleme', 'logo_url'],
       kalite:   ['ticker', 'piyasa', 'kova', 'izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust',
                  'cekirdek_ust', 'kirilma', 'kontrol_tarihi', 'notlar', 'kova_tek', 'fiyat_elle', 'sira',
-                 'seviye_guncelleme', 'bant_durumu', 'esik', 'logo_url', 'tavan', 'aciklama'],
+                 'seviye_guncelleme', 'bant_durumu', 'esik', 'logo_url', 'tavan', 'aciklama', 'tez_id'],
     };
     const b = req.body || {};
     const tur = b.tablo;
@@ -388,6 +389,19 @@ export default async function handler(req, res) {
 
     /* Seviyeler: bir bant ya da satış seviyesi değişince seviye_guncelleme
        bugüne çekiliyor. Admin tarihi kendisi değiştirdiyse onunki geçerli. */
+    /* Yeni sütun SQL'i henüz çalıştırılmadıysa (ör. portfoy_kalite.tez_id)
+       kayıt tümden düşmesin: PostgREST "sütun yok" derse o alan atlanıp
+       bir kez daha deneniyor. */
+    const yazGuvenli = async (url, method, govde) => {
+      let r = await fetch(url, { method, headers, body: JSON.stringify(govde) });
+      let d = await r.json().catch(() => ({}));
+      if (!r.ok && 'tez_id' in govde && tur === 'kalite' && /tez_id/.test(JSON.stringify(d))) {
+        const { tez_id, ...kalan } = govde;
+        r = await fetch(url, { method, headers, body: JSON.stringify(kalan) });
+        d = await r.json().catch(() => ({}));
+      }
+      return { r, d };
+    };
     const seviyeleri = (x) => tur === 'kalite'
       ? KALITE_BANT.map(a => x && x[a])
       : [...SEVIYE_ANAHTAR.map(a => x && x.sinif_veri && x.sinif_veri[a]), x && x.sinif_veri && x.sinif_veri.seviye_para];
@@ -396,8 +410,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       if (!temiz.ticker) return res.status(400).json({ error: 'ticker gerekli' });
       if (!temiz.seviye_guncelleme && seviyeleri(temiz).some(x => x != null && x !== '')) temiz.seviye_guncelleme = bugunIst();
-      const r = await fetch(URL_T, { method: 'POST', headers, body: JSON.stringify(temiz) });
-      const d = await r.json();
+      const { r, d } = await yazGuvenli(URL_T, 'POST', temiz);
       return r.ok ? res.status(200).json(d) : res.status(r.status).json({ error: 'kaydedilemedi', detail: d });
     }
     if (req.method === 'PUT') {
@@ -414,8 +427,7 @@ export default async function handler(req, res) {
         }
       } catch (_) { /* eski kayıt okunamazsa tarih olduğu gibi kalır */ }
       temiz.guncelleme = new Date().toISOString();
-      const r = await fetch(`${URL_T}?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(temiz) });
-      const d = await r.json();
+      const { r, d } = await yazGuvenli(`${URL_T}?id=eq.${id}`, 'PATCH', temiz);
       return r.ok ? res.status(200).json(d) : res.status(r.status).json({ error: 'guncellenemedi', detail: d });
     }
     return res.status(405).json({ error: 'Method not allowed' });
