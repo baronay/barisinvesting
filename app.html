@@ -2281,6 +2281,13 @@ table.pf-tablo tr:last-child td{border-bottom:none;}
 .pf-soluk{color:var(--cream2);opacity:.72;font-size:12px;line-height:1.5;margin-top:3px;}
 .pf-tez{color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap;}
 .pf-not{font-size:11.5px;color:var(--cream2);opacity:.7;line-height:1.7;margin:22px 0 6px;}
+.pf-beyan{margin:10px 0 16px;padding-left:12px;border-left:2px solid var(--accent);font-size:13.5px;line-height:1.6;color:var(--cream);max-width:62ch;}
+.pf-aciklama{margin:-2px 0 10px;font-size:12.5px;line-height:1.6;color:var(--cream2);opacity:.8;max-width:70ch;}
+.pf-tarih{font-family:var(--font-mono);font-size:10px;letter-spacing:.3px;color:var(--cream2);opacity:.6;margin-top:5px;white-space:nowrap;}
+.pf-tahmini .pf-bant{opacity:.55;}
+.pf-rozet.tahmini{border-style:dashed;}
+.pf-rozet.teyitli{border-color:rgba(194,173,132,.45);color:var(--accent);}
+.pf-hesap{font-style:italic;color:var(--cream2);opacity:.75;}
 @media(max-width:900px){.pf-cerceve{grid-template-columns:1fr 1fr;}}
 @media(max-width:640px){
   .pf-cerceve{grid-template-columns:1fr;gap:10px;margin-bottom:24px;}
@@ -4101,6 +4108,7 @@ body{overflow-x:hidden;max-width:100vw;}
     <div class="pt-hero" style="padding:46px 0 22px">
       <div class="pt-eyebrow">&#9672; Portföy Yapısı</div>
       <h1 class="pt-h1" style="font-size:clamp(30px,4vw,44px)">Sinyal değil, <em>sistem</em></h1>
+      <p class="pf-beyan">Bu sayfa kendi portföyümü ve onu yönettiğim kuralları gösteriyor; kimseye alım ya da satım önerisi değildir.</p>
       <p class="pt-lede">Kararlarımı habere değil, önceden yazdığım kurallara ve takvime bağlıyorum. Her pozisyon, şirketin kârının ne kadar sağlam olduğuna göre bir sınıfa giriyor ve satış mantığı o sınıfa göre değişiyor. Sınıfı belirleyen soru her bilançoda yeniden soruluyor: <b>Bu şirketin kârı siyasete ya da iş modelinin değişmesine bağlı mı?</b> Cevap evetse, pozisyon çekirdek olamaz.</p>
     </div>
 
@@ -4108,7 +4116,7 @@ body{overflow-x:hidden;max-width:100vw;}
       <div class="pf-kart"><div class="pf-kart-k">Sınıf 1</div><div class="pf-kart-h">Çekirdek</div>
         <div class="pf-kart-p">Kârı kimseye bağlı olmayan, yıllarca büyümesini beklediğim şirketler. Fiyat yükseldi diye satmıyorum; tek çıkış sebebi işin bozulması.</div></div>
       <div class="pf-kart"><div class="pf-kart-k">Sınıf 2</div><div class="pf-kart-h">Fırsat</div>
-        <div class="pf-kart-p">Piyasanın yanlış fiyatladığını düşündüğüm şirketler. Alırken iki satış seviyesi yazıyorum; beklenen getiri düştükçe kademeli satıyorum.</div></div>
+        <div class="pf-kart-p">Piyasanın yanlış fiyatladığını düşündüğüm ya da kârını onarmakta olan şirketler. Alırken iki satış seviyesi yazıyorum; beklenen getiri düştükçe kademeli satıyorum.</div></div>
       <div class="pf-kart"><div class="pf-kart-k">Sınıf 3</div><div class="pf-kart-h">Tematik</div>
         <div class="pf-kart-p">Bir temaya küçük ve kontrollü bir bahis. Portföyün en fazla %5'i; ekleme yalnızca önceden yazılmış bir şart gerçekleşirse.</div></div>
       <div class="pf-kart"><div class="pf-kart-k">Bekleme</div><div class="pf-kart-h">Kalite listesi</div>
@@ -8847,35 +8855,85 @@ function garpAnalizAc(ticker) {
     ['firsat',   'Fırsat',          'Aktif yönetilir · iki kademeli satış'],
     ['tematik',  'Tematik opsiyon', 'Portföyün en fazla %5\'i'],
   ];
-  const PF_KOVA = { AI:'AI', saglik:'Sağlık', odeme_veri:'Ödeme / veri', turkiye:'Türkiye' };
+  const PF_KOVA = { AI:'AI', saglik:'Sağlık', odeme_veri:'Ödeme / veri', turkiye:'Türkiye',
+                    yazilim:'Yazılım', kritik_mineral:'Kritik mineraller', hizmet_sanayi:'Hizmet / sanayi' };
   const PF_ALT  = { yanlis_fiyatlama:'Yanlış fiyatlama', onarim:'Onarım hikâyesi', is_modeli_degisen:'İş modeli değişen' };
   const PF_BANT = { cekirdek:'Çekirdek bandında', olculu:'Ölçülü giriş bandında', izle:'İzle bandında' };
+  const PF_AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
   function pfSayi(x, ond){ if (x == null || isNaN(x)) return '—'; return Number(x).toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond }); }
-  function pfFiyat(x, para){ if (x == null || x === '' || isNaN(x)) return '—'; return (para === 'TRY' ? '₺' : '$') + pfSayi(x, Number(x) >= 1000 ? 0 : 2); }
-  function pfYuzde(x, isaret){ if (x == null || isNaN(x)) return '—'; const v = x * 100; return (isaret && v > 0 ? '+' : '') + '%' + v.toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
+  // Fiyat: tam sayıysa küsurat yazılmıyor ($455, ₺164), değilse en çok 2 hane
+  function pfFiyat(x, para){
+    if (x == null || x === '' || isNaN(x)) return '—';
+    const n = Number(x);
+    const ond = (n >= 1000 || Number.isInteger(n)) ? 0 : 2;
+    return (para === 'TRY' ? '₺' : '$') + n.toLocaleString('tr-TR', { minimumFractionDigits: ond, maximumFractionDigits: ond });
+  }
+  // İşaretli yüzde: +%45,7 / −%11,1 (eksi için gerçek eksi işareti)
+  function pfYuzde(x, isaret){
+    if (x == null || isNaN(x)) return '—';
+    const v = x * 100;
+    const s = !isaret ? '' : v > 0 ? '+' : v < 0 ? '−' : '';
+    return s + '%' + Math.abs(v).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  }
+  function pfTarih(d){
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+    return m ? `${+m[3]} ${PF_AYLAR[+m[2] - 1]} ${m[1]}` : '';
+  }
+  function pfGuncel(d, onEk){
+    const t = pfTarih(d);
+    return (t || onEk) ? `<div class="pf-tarih">${onEk || ''}${t ? 'seviyeler güncellendi: ' + t : ''}</div>` : '';
+  }
+  /* Uzaklık iki tabloda aynı biçimde: işaretli yüzde ve altında
+     "güncel fiyattan". Fırsatta satış kademesine (+), kalite listesinde
+     izle bandına (−) kalan yol; ikisi de güncel fiyata oranla. */
+  function pfUzak(u){
+    return u == null ? '' : `<div class="pf-sayi">${pfYuzde(u, true)}</div><div class="pf-soluk" style="margin-top:0">güncel fiyattan</div>`;
+  }
+
+  function pfKademe(p, n){
+    const s = p.seviye || {};
+    const alt = n === 1 ? s.satis_1 : s.satis_2;
+    if (alt == null) {
+      // Hiç seviye yoksa hesaplanmamış demek; yalnızca 2. kademe boşsa (GARAN gibi tek bant) "—"
+      return (s.satis_1 == null && s.satis_2 == null)
+        ? '<span class="pf-hesap">Hesaplanacak</span>'
+        : '<span class="pf-soluk" style="margin:0">—</span>';
+    }
+    const ust = n === 1 ? s.satis_1_ust : null;
+    const deger = (ust != null && ust !== alt)
+      ? pfFiyat(alt, p.para) + '–' + pfFiyat(ust, p.para).slice(1)
+      : pfFiyat(alt, p.para);
+    return `<div><div class="pf-sayi">${deger}</div>${pfUzak(n === 1 ? p.uzaklik_1 : p.uzaklik_2)}</div>`;
+  }
+
+  function pfDurum(p){
+    const sv = p.sinif_veri || {};
+    const par = [];
+    if (p.durum_metni) par.push(`<div>${esc(p.durum_metni)}</div>`);
+    if (sv.donduruldu) par.push(`<span class="pf-rozet vurgu">Donduruldu</span>${sv.donduruldu_not ? `<div class="pf-soluk">${esc(sv.donduruldu_not)}</div>` : ''}`);
+    if (!par.length) par.push('<div class="pf-soluk" style="margin:0">Aktif</div>');
+    if (sv.kirpma_kurali) par.push(`<div class="pf-soluk">${esc(sv.kirpma_kurali)}</div>`);
+    const k = Array.isArray(sv.kontroller) ? sv.kontroller.filter(Boolean) : [];
+    if (k.length) par.push(`<div class="pf-soluk">Kontrol: ${k.map(esc).join(' · ')}</div>`);
+    return `<div>${par.join('')}</div>`;
+  }
 
   function pfSatir(p, sinif){
     const sv = p.sinif_veri || {};
     const alt = PF_ALT[p.alt_tip] ? `<div class="pf-soluk">${esc(PF_ALT[p.alt_tip])}</div>` : '';
-    const seviye = (s, u) => (s == null || s === '') ? '<span class="pf-soluk">—</span>'
-      : `<div><span class="pf-sayi">${pfFiyat(s, p.para)}</span>${u != null ? `<div class="pf-soluk">${pfYuzde(u, true)} uzakta</div>` : ''}</div>`;
-    let durum;
-    if (sv.donduruldu) durum = `<div><span class="pf-rozet vurgu">Donduruldu</span>${sv.donduruldu_not ? `<div class="pf-soluk">${esc(sv.donduruldu_not)}</div>` : ''}</div>`;
-    else if (sv.kirpma_kurali) durum = `<div class="pf-soluk" style="margin-top:0">${esc(sv.kirpma_kurali)}</div>`;
-    else durum = '<span class="pf-soluk">Aktif</span>';
+    const kur = !p.kur_bazli ? ''
+      : `<div class="pf-soluk">${p.kur_canli ? 'Dolar bazlı bant · TL karşılığı güncel kurla' : esc((p.kur_ref_tarih || 'Kayıtlı') + ' kuruyla')}; kur yükseldikçe seviyeler yukarı kayar</div>`;
     const tez = p.tez_id ? `<a class="pf-tez" data-route="/tez/${p.tez_id}" href="/tez/${p.tez_id}">Tezi oku →</a>` : '<span class="pf-soluk">—</span>';
     return `<tr>
-      <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(p.ticker)}</span> <span class="pf-rozet">${esc(p.piyasa)}</span>${alt}</div></td>
+      <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(p.ticker)}</span> <span class="pf-rozet">${esc(p.piyasa)}</span>${alt}${kur}${pfGuncel(p.seviye_guncelleme)}</div></td>
       <td data-l="Kova">${esc(PF_KOVA[p.kova] || p.kova || '—')}</td>
       <td data-l="Fiyat" class="pf-sayi">${pfFiyat(p.fiyat, p.para)}</td>
-      ${sinif === 'firsat' ? `<td data-l="1. satış">${seviye(sv.satis_1, p.uzaklik_1)}</td><td data-l="2. satış">${seviye(sv.satis_2, p.uzaklik_2)}</td><td data-l="Durum">${durum}</td>` : ''}
-      ${sinif === 'tematik' ? `<td data-l="Tavan" class="pf-sayi">${sv.tavan != null && sv.tavan !== '' ? '%' + esc(sv.tavan) : '—'}</td>` : ''}
+      ${sinif === 'firsat' ? `<td data-l="1. kademe (getiri %9)">${pfKademe(p, 1)}</td><td data-l="2. kademe (getiri %6)">${pfKademe(p, 2)}</td>` : ''}
+      ${sinif === 'tematik' ? `<td data-l="Tavan" class="pf-sayi">${sv.tavan != null && sv.tavan !== '' ? '%' + esc(String(sv.tavan).replace('.', ',')) : '—'}</td>` : ''}
+      <td data-l="Durum">${pfDurum(p)}</td>
       <td data-l="Tez">${tez}</td>
     </tr>`;
-    /* Not: mobilde td bir flex satırı (solda etiket, sağda değer). Hücre
-       içeriği birden çok parçaysa TEK bir <div>'e sarılmalı, yoksa flex
-       parçaları satıra dağıtıyor (fiyat ortada, açıklaması sağda). */
   }
 
   async function loadPortfoyPage(){
@@ -8895,33 +8953,37 @@ function garpAnalizAc(ticker) {
       html += `<div class="pf-bolum"><h2>${esc(ad)}</h2><span>${esc(aciklama)}</span></div>
         <div class="pf-tablo-sar"><table class="pf-tablo"><thead><tr>
           <th>Hisse</th><th>Kova</th><th>Fiyat</th>
-          ${sinif === 'firsat' ? '<th>1. satış</th><th>2. satış</th><th>Durum</th>' : ''}
+          ${sinif === 'firsat' ? '<th>1. kademe (getiri %9)</th><th>2. kademe (getiri %6)</th>' : ''}
           ${sinif === 'tematik' ? '<th>Tavan</th>' : ''}
-          <th>Tez</th></tr></thead><tbody>${liste.map(p => pfSatir(p, sinif)).join('')}</tbody></table></div>`;
+          <th>Durum</th><th>Tez</th></tr></thead><tbody>${liste.map(p => pfSatir(p, sinif)).join('')}</tbody></table></div>`;
     }
 
     const kal = d.kalite || [];
     if (kal.length) {
       html += `<div class="pf-bolum"><h2>Kalite listesi</h2><span>Henüz sahip olmadığım şirketler · banda en yakından en uzağa</span></div>
+        <p class="pf-aciklama">Bantlar bugünkü verilerle yapılmış tahmini hesaplardır. Fiyat banda yaklaştıkça şirketin son sonuçlarıyla yeniden hesaplanır ve değişebilir.</p>
         <div class="pf-tablo-sar"><table class="pf-tablo"><thead><tr>
-          <th>Hisse</th><th>Kova</th><th>Fiyat</th><th>İzle</th><th>Ölçülü giriş</th><th>Çekirdek</th><th>Banda uzaklık</th>
+          <th>Hisse</th><th>Kova</th><th>Fiyat</th><th>İzle</th><th>Ölçülü giriş</th><th>Çekirdek</th><th>İzle bandına</th>
         </tr></thead><tbody>${kal.map(k => {
           const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
           const f = x => pfFiyat(x, para);
-          const bant = PF_BANT[k.bant] ? `<span class="pf-rozet vurgu">${PF_BANT[k.bant]}</span>`
-            : (k.banda_uzaklik != null ? `<div><span class="pf-sayi">−${pfYuzde(k.banda_uzaklik)}</span><div class="pf-soluk">izle bandına</div></div>` : '<span class="pf-soluk">—</span>');
-          return `<tr>
-            <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(k.ticker)}</span>${k.kova_tek ? '<div class="pf-soluk">Kovadan tek pozisyon</div>' : ''}</div></td>
+          const teyitli = k.bant_durumu === 'teyitli';
+          let durum = PF_BANT[k.bant] ? `<span class="pf-rozet vurgu">${PF_BANT[k.bant]}</span>`
+            : (k.banda_uzaklik != null ? pfUzak(-k.banda_uzaklik) : '<span class="pf-soluk" style="margin:0">—</span>');
+          if (k.yeniden_hesapla) durum += `<div class="pf-soluk" style="color:var(--accent);opacity:1">${k.bant === 'ustunde' ? 'Banda yaklaşıyor · yeniden hesaplanıyor' : 'Yeniden hesaplanıyor'}</div>`;
+          const rozet = `<span class="pf-rozet ${teyitli ? 'teyitli' : 'tahmini'}">${teyitli ? 'teyitli' : 'tahmini'}</span> `;
+          return `<tr class="${teyitli ? '' : 'pf-tahmini'}">
+            <td class="pf-ilk" data-l="Hisse"><div><span class="pf-tk">${esc(k.ticker)}</span>${k.kova_tek ? '<div class="pf-soluk">Kovadan tek pozisyon</div>' : ''}${pfGuncel(k.seviye_guncelleme, rozet)}</div></td>
             <td data-l="Kova">${esc(PF_KOVA[k.kova] || k.kova || '—')}</td>
             <td data-l="Fiyat" class="pf-sayi">${f(k.fiyat)}</td>
-            <td data-l="İzle" class="pf-sayi">${f(k.izle_alt)}–${f(k.izle_ust)}</td>
-            <td data-l="Ölçülü giriş" class="pf-sayi">${f(k.olculu_alt)}–${f(k.olculu_ust)}</td>
-            <td data-l="Çekirdek" class="pf-sayi">≤ ${f(k.cekirdek_ust)}</td>
-            <td data-l="Banda uzaklık">${bant}</td>
+            <td data-l="İzle" class="pf-sayi"><span class="pf-bant">${f(k.izle_alt)}–${f(k.izle_ust)}</span></td>
+            <td data-l="Ölçülü giriş" class="pf-sayi"><span class="pf-bant">${f(k.olculu_alt)}–${f(k.olculu_ust)}</span></td>
+            <td data-l="Çekirdek" class="pf-sayi"><span class="pf-bant">≤ ${f(k.cekirdek_ust)}</span></td>
+            <td data-l="İzle bandına"><div>${durum}</div></td>
           </tr>`; }).join('')}</tbody></table></div>`;
     }
 
-    html += `<p class="pf-not">Ağırlık tavanları (fırsat %10, çekirdek %30, faktör kovası %40, Türkiye %10, sağlık %25) satış sebebi değil; yalnızca yeni paranın nereye gideceğini belirliyor. Kırılma kriteri tetiklenirse fiyattan bağımsız olarak tam çıkış yapılıyor. Fiyatlar gecikmeli olabilir. Yatırım tavsiyesi değildir.</p>`;
+    html += `<p class="pf-not">Ağırlık tavanları (fırsat %10 — bazı pozisyonlarda daha düşük —, çekirdek %30, faktör kovası %40, Türkiye %10, sağlık %25) satış sebebi değil; yalnızca yeni paranın nereye gideceğini belirliyor. Kırılma kriteri tetiklenirse fiyattan bağımsız olarak tam çıkış yapılıyor. Fiyatlar gecikmeli olabilir. Yatırım tavsiyesi değildir.</p>`;
     kok.innerHTML = html || '<div class="pt-tez-skel">Henüz pozisyon yok.</div>';
   }
 
@@ -8965,24 +9027,39 @@ function garpAnalizAc(ticker) {
 
     if (p) {
       const sv = p.sinif_veri || {};
+      const s = p.seviye || {};
+      const f = x => pfFiyat(x, p.para);
       const sinifAd = { cekirdek: 'Çekirdek', firsat: 'Fırsat', tematik: 'Tematik opsiyon' }[p.sinif] || p.sinif;
       const kovaAd = p.kova ? (PF_KOVA[p.kova] || p.kova) : '';
       baslik = `${esc(tk)} portföyde: <b>${esc(sinifAd)}</b>${kovaAd ? ' · ' + esc(kovaAd) + ' kovası' : ''}`;
-      const sinifTavan = p.sinif === 'tematik'
-        ? (sv.tavan != null && sv.tavan !== '' ? Number(sv.tavan) : 5)
-        : PF_SINIF_TAVAN[p.sinif];
-      if (sinifTavan != null && !isNaN(sinifTavan)) satir.push(['Ağırlık sınırı', '%' + sinifTavan]);
+      // Pozisyona özel tavan (NVDA, RGYAS %7,5) sınıf tavanından önce gelir
+      const tavan = (sv.tavan != null && sv.tavan !== '') ? Number(sv.tavan)
+        : (p.sinif === 'tematik' ? 5 : PF_SINIF_TAVAN[p.sinif]);
+      if (tavan != null && !isNaN(tavan)) satir.push(['Ağırlık sınırı', '%' + String(tavan).replace('.', ',')]);
       if (p.kova) satir.push([kovaAd + ' kovası sınırı', '%' + (PF_KOVA_TAVAN[p.kova] || 40)]);
       if (p.sinif === 'firsat') {
-        [['1. satış', sv.satis_1, p.uzaklik_1], ['2. satış', sv.satis_2, p.uzaklik_2]].forEach(([ad, s, u]) => {
-          if (s == null || s === '') return;
-          satir.push([ad, pfFiyat(s, p.para) + (u != null ? ` <i>${pfYuzde(u, true)} uzakta</i>` : '')]);
-        });
+        if (s.satis_1 == null && s.satis_2 == null) satir.push(['Satış kademeleri', 'Hesaplanacak']);
+        if (s.satis_1 != null) {
+          const d = (s.satis_1_ust != null && s.satis_1_ust !== s.satis_1) ? f(s.satis_1) + '–' + f(s.satis_1_ust).slice(1) : f(s.satis_1);
+          satir.push(['1. kademe (getiri %9)', d + (p.uzaklik_1 != null ? ` <i>${pfYuzde(p.uzaklik_1, true)} güncel fiyattan</i>` : '')]);
+        }
+        if (s.satis_2 != null) satir.push(['2. kademe (getiri %6)', f(s.satis_2) + (p.uzaklik_2 != null ? ` <i>${pfYuzde(p.uzaklik_2, true)} güncel fiyattan</i>` : '')]);
+        if (s.alim_tam_ust != null) {
+          const b = [`≤ ${f(s.alim_tam_ust)} tam`];
+          if (s.alim_olculu_ust != null) b.push(`${f(s.alim_tam_ust)}–${f(s.alim_olculu_ust).slice(1)} ölçülü`);
+          if (s.alim_izle_ust != null && s.alim_olculu_ust != null) b.push(`${f(s.alim_olculu_ust)}–${f(s.alim_izle_ust).slice(1)} izle`);
+          satir.push(['Alım bandı', b.join(' · ')]);
+        }
       }
-      if (sv.donduruldu) not = 'Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.';
-      else if (sv.kirpma_kurali) not = sv.kirpma_kurali + '.';
-      else if (p.sinif === 'cekirdek') not = 'Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.';
-      not += (not ? ' ' : '') + 'Sınır aşılırsa satış yapılmaz, yalnızca yeni para buraya gitmez.';
+      const n = [];
+      if (p.durum_metni) n.push(p.durum_metni + '.');
+      if (sv.donduruldu) n.push('Donduruldu' + (sv.donduruldu_not ? ': ' + sv.donduruldu_not : '') + '.');
+      if (sv.kirpma_kurali) n.push(sv.kirpma_kurali + '.');
+      if (!n.length && p.sinif === 'cekirdek') n.push('Fiyat yükseldi diye kırpılmaz; tek çıkış sebebi işin bozulması.');
+      if (sv.tavan_gerekce) n.push('Tavan: ' + sv.tavan_gerekce + '.');
+      if (p.kur_bazli) n.push('Seviyeler dolar bazlı; TL karşılığı ' + (p.kur_canli ? 'güncel kurla' : (p.kur_ref_tarih || 'kayıtlı') + ' kuruyla') + ' hesaplanıyor.');
+      n.push('Sınır aşılırsa satış yapılmaz, yalnızca yeni para buraya gitmez.');
+      not = n.join(' ').replace(/\.\./g, '.');
     } else if (k) {
       const para = k.piyasa === 'BIST' ? 'TRY' : 'USD';
       const f = x => pfFiyat(x, para);
@@ -8990,8 +9067,10 @@ function garpAnalizAc(ticker) {
       satir.push(['İzle bandı', f(k.izle_alt) + '–' + f(k.izle_ust)]);
       satir.push(['Çekirdek bandı', '≤ ' + f(k.cekirdek_ust)]);
       if (PF_BANT[k.bant]) satir.push(['Durum', PF_BANT[k.bant]]);
-      else if (k.banda_uzaklik != null) satir.push(['Banda uzaklık', '−' + pfYuzde(k.banda_uzaklik)]);
-      not = 'Alım bantları önceden yazıldı; fiyat banda girerse karar zaten verilmiş oluyor.';
+      else if (k.banda_uzaklik != null) satir.push(['İzle bandına', pfYuzde(-k.banda_uzaklik, true) + ' <i>güncel fiyattan</i>']);
+      satir.push(['Bant', (k.bant_durumu === 'teyitli' ? 'teyitli' : 'tahmini') + (k.seviye_guncelleme ? ' · ' + pfTarih(k.seviye_guncelleme) : '')]);
+      not = (k.yeniden_hesapla ? 'Banda yaklaşıyor · yeniden hesaplanıyor. ' : '')
+        + 'Bantlar bugünkü verilerle yapılmış tahmini hesaplardır; fiyat banda yaklaştıkça şirketin son sonuçlarıyla yeniden hesaplanır.';
     } else {
       // Tabloda yoksa "portföyde değil" demiyoruz: tablo eksik girilmiş
       // olabilir (NVDA tezi yayındayken tabloda yoktu, kutu yanlış

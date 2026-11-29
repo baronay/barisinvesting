@@ -127,17 +127,23 @@ export default async function handler(req, res) {
         .filter(p => p.sinif !== 'swing' && p.durum === 'acik')
         .map(p => {
           const sv = p.sinif_veri || {};
+          // Seviyeler p.seviye'den (TL karşılığı güncel kurla hesaplanmış);
+          // ham dolar değerleri ve kur_ref dışarı çıkmıyor.
           const cikti = {
             ticker: p.ticker, piyasa: p.piyasa, sinif: p.sinif, alt_tip: p.alt_tip,
             kova: p.kova, tez_id: p.tez_id, kontrol_tarihi: p.kontrol_tarihi,
+            seviye_guncelleme: p.seviye_guncelleme || null,
             fiyat: p.fiyat, para: p.para,
+            seviye: p.seviye, kur_bazli: p.kur_bazli, kur_canli: p.kur_canli,
+            kur_ref_tarih: p.kur_bazli ? (sv.kur_ref_tarih || null) : null,
+            durum_metni: p.durum_metni,
             sinif_veri: {
               kirilma: sv.kirilma, beklenen_getiri: sv.beklenen_getiri,
               beklenen_deger: sv.beklenen_deger, ufuk_tarihi: sv.ufuk_tarihi,
-              satis_1: sv.satis_1, satis_2: sv.satis_2,
               donduruldu: sv.donduruldu, donduruldu_tarih: sv.donduruldu_tarih,
               donduruldu_not: sv.donduruldu_not, kirpma_kurali: sv.kirpma_kurali,
-              tavan: sv.tavan, ekleme_sarti: sv.ekleme_sarti,
+              tavan: sv.tavan, tavan_gerekce: sv.tavan_gerekce, ekleme_sarti: sv.ekleme_sarti,
+              kontroller: sv.kontroller,
             },
             uzaklik_1: p.uzaklik_1, uzaklik_2: p.uzaklik_2,
           };
@@ -150,6 +156,9 @@ export default async function handler(req, res) {
         olculu_ust: k.olculu_ust, cekirdek_ust: k.cekirdek_ust,
         kirilma: k.kirilma, kontrol_tarihi: k.kontrol_tarihi,
         fiyat: k.fiyat, bant: k.bant, banda_uzaklik: k.banda_uzaklik,
+        // Eşiğin kendisi çıkmıyor; yalnızca altına inilip inilmediği
+        bant_durumu: k.bant_durumu, seviye_guncelleme: k.seviye_guncelleme || null,
+        yeniden_hesapla: k.yeniden_hesapla,
       }));
 
       // 14 kadar ticker için Yahoo çağrısı var; her ziyaretçide tekrarlanmasın
@@ -320,6 +329,25 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const v = await portfoyVerisi(headers);
       if (v.hata) return res.status(v.kurulum ? 503 : 502).json({ error: v.hata, kurulum: v.kurulum || undefined });
+      /* Tezi yayında olduğu halde portföyde ya da kalite listesinde olmayan
+         hisseler: tablo eksik kalmasın diye panelde gösteriliyor (NVDA
+         tezi yayındayken tabloda yoktu). Kapanmış tezler hariç. */
+      try {
+        const tr = await fetch(`${SUPABASE_URL}/rest/v1/tezler?select=id,ticker,exchange,baslik,kategori,durum&yayinda=eq.true&order=olusturma.desc`, { headers });
+        const tezler = tr.ok ? await tr.json() : [];
+        const var_ = new Set([
+          ...v.pozisyonlar.filter(p => p.durum === 'acik').map(p => String(p.ticker).toUpperCase()),
+          ...v.kalite.map(k => String(k.ticker).toUpperCase()),
+        ]);
+        const goruldu = new Set();
+        v.tez_eksik = (Array.isArray(tezler) ? tezler : []).filter(t => {
+          const tk = String(t.ticker || '').toUpperCase();
+          if (!tk || (t.kategori || 'tez') !== 'tez' || t.durum === 'kapandi') return false;
+          if (var_.has(tk) || goruldu.has(tk)) return false;
+          goruldu.add(tk);
+          return true;
+        }).map(t => ({ id: t.id, ticker: String(t.ticker).toUpperCase(), piyasa: t.exchange === 'BIST' ? 'BIST' : 'ABD', baslik: t.baslik }));
+      } catch (_) { v.tez_eksik = []; }
       return res.status(200).json(v);
     }
 
@@ -327,9 +355,10 @@ export default async function handler(req, res) {
     const ALANLAR = {
       pozisyon: ['ticker', 'piyasa', 'sinif', 'alt_tip', 'kova', 'adet', 'maliyet', 'fiyat_elle',
                  'tez_id', 'kontrol_tarihi', 'etiket_tarihi', 'etiket_cevap', 'sinif_veri',
-                 'gorunur', 'durum', 'sira', 'notlar'],
+                 'gorunur', 'durum', 'sira', 'notlar', 'seviye_guncelleme'],
       kalite:   ['ticker', 'piyasa', 'kova', 'izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust',
-                 'cekirdek_ust', 'kirilma', 'kontrol_tarihi', 'notlar', 'kova_tek', 'fiyat_elle', 'sira'],
+                 'cekirdek_ust', 'kirilma', 'kontrol_tarihi', 'notlar', 'kova_tek', 'fiyat_elle', 'sira',
+                 'seviye_guncelleme', 'bant_durumu', 'esik'],
     };
     const b = req.body || {};
     const tur = b.tablo;
@@ -347,15 +376,35 @@ export default async function handler(req, res) {
     const temiz = {};
     for (const k of ALANLAR[tur]) if (k in b) temiz[k] = (b[k] === '' ? null : b[k]);
     if ('ticker' in temiz) temiz.ticker = String(temiz.ticker || '').toUpperCase().replace(/[^A-Z0-9.]/g, '');
+    if ('bant_durumu' in temiz && !['tahmini', 'teyitli'].includes(temiz.bant_durumu)) temiz.bant_durumu = 'tahmini';
+
+    /* Seviyeler: bir bant ya da satış seviyesi değişince seviye_guncelleme
+       bugüne çekiliyor. Admin tarihi kendisi değiştirdiyse onunki geçerli. */
+    const seviyeleri = (x) => tur === 'kalite'
+      ? KALITE_BANT.map(a => x && x[a])
+      : [...SEVIYE_ANAHTAR.map(a => x && x.sinif_veri && x.sinif_veri[a]), x && x.sinif_veri && x.sinif_veri.seviye_para];
+    const ayni = (a, b) => (a == null || a === '' ? null : String(Number(a) || a)) === (b == null || b === '' ? null : String(Number(b) || b));
 
     if (req.method === 'POST') {
       if (!temiz.ticker) return res.status(400).json({ error: 'ticker gerekli' });
+      if (!temiz.seviye_guncelleme && seviyeleri(temiz).some(x => x != null && x !== '')) temiz.seviye_guncelleme = bugunIst();
       const r = await fetch(URL_T, { method: 'POST', headers, body: JSON.stringify(temiz) });
       const d = await r.json();
       return r.ok ? res.status(200).json(d) : res.status(r.status).json({ error: 'kaydedilemedi', detail: d });
     }
     if (req.method === 'PUT') {
       if (!id) return res.status(400).json({ error: 'id gerekli' });
+      try {
+        const er = await fetch(`${URL_T}?id=eq.${id}&select=*`, { headers });
+        const eski = er.ok ? (await er.json())[0] : null;
+        if (eski) {
+          const yeni = { ...eski, ...temiz };
+          const o = seviyeleri(eski), n = seviyeleri(yeni);
+          const degisti = o.some((x, i) => !ayni(x, n[i]));
+          const tarihElle = 'seviye_guncelleme' in temiz && temiz.seviye_guncelleme !== eski.seviye_guncelleme;
+          if (degisti && !tarihElle) temiz.seviye_guncelleme = bugunIst();
+        }
+      } catch (_) { /* eski kayıt okunamazsa tarih olduğu gibi kalır */ }
       temiz.guncelleme = new Date().toISOString();
       const r = await fetch(`${URL_T}?id=eq.${id}`, { method: 'PATCH', headers, body: JSON.stringify(temiz) });
       const d = await r.json();
@@ -671,6 +720,19 @@ async function yahooFiyat(sym) {
   } catch (_) { return null; }
 }
 
+// Pozisyon seviyeleri (sinif_veri içinde). Değişince seviye_guncelleme bugüne çekiliyor.
+const SEVIYE_ANAHTAR = ['satis_1', 'satis_1_ust', 'satis_2', 'alim_tam_ust', 'alim_olculu_ust', 'alim_izle_ust'];
+const KALITE_BANT = ['izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust', 'cekirdek_ust'];
+
+function paraYaz(x, para) {
+  const n = Number(x);
+  const s = n.toLocaleString('tr-TR', { maximumFractionDigits: n >= 1000 ? 0 : 2 });
+  return para === 'TRY' ? s + ' TL' : '$' + s;
+}
+function bugunIst() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });   // YYYY-MM-DD
+}
+
 async function portfoyVerisi(headers) {
   const oku = async (t) => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${t}?select=*&order=sira.asc,id.asc`, { headers });
@@ -707,16 +769,43 @@ async function portfoyVerisi(headers) {
     p.tutar_usd = p.tutar == null ? null
       : (p.piyasa === 'BIST' ? (usdtry ? p.tutar / usdtry : null) : p.tutar);
     if (p.durum === 'acik' && p.tutar_usd) toplam += p.tutar_usd;
+
+    /* Seviyeler pozisyonun kendi para biriminde (p.seviye). BIST'te
+       seviye_para='USD' ise bant dolar bazında çizilmiş demek: saklanan
+       dolar değerleri güncel kurla TL'ye çevriliyor, kur yükseldikçe
+       seviyeler de yukarı kayıyor. Canlı kur gelmezse kaydedilen kur
+       (kur_ref) kullanılıyor ve bu yanıtta işaretleniyor. */
     const sv = p.sinif_veri || {};
-    const s1 = say(sv.satis_1), s2 = say(sv.satis_2);
+    const usdBazli = sv.seviye_para === 'USD' && p.piyasa === 'BIST';
+    const kur = usdBazli ? (usdtry || say(sv.kur_ref)) : 1;
+    p.kur_bazli = usdBazli;
+    p.kur_canli = usdBazli ? !!usdtry : null;
+    p.seviye = {};
+    for (const a of SEVIYE_ANAHTAR) {
+      const x = say(sv[a]);
+      p.seviye[a] = (x != null && kur) ? Math.round(x * kur * 100) / 100 : null;
+    }
+    const s1 = p.seviye.satis_1, s2 = p.seviye.satis_2;
     p.uzaklik_1 = (s1 && p.fiyat) ? (s1 - p.fiyat) / p.fiyat : null;   // satış seviyesine kalan yol
     p.uzaklik_2 = (s2 && p.fiyat) ? (s2 - p.fiyat) / p.fiyat : null;
+    // Durum metnindeki {alim_tam_ust} gibi yer tutucular güncel seviyeyle dolar
+    p.durum_metni = sv.durum_metni
+      ? String(sv.durum_metni).replace(/\{(\w+)\}/g, (m, a) => p.seviye[a] != null ? paraYaz(p.seviye[a], p.para) : m)
+      : null;
   }
   for (const p of poz) {
     p.agirlik = (p.durum === 'acik' && p.tutar_usd && toplam) ? p.tutar_usd / toplam : null;
   }
 
   // Kalite listesi: hangi bantta, değilse izle bandına inmek için gereken düşüş
+  /* Bantlar tahmini hesap. Eşik (vars. izle üstünün %10 üstü) altına inen
+     ve teyit edilmemiş satır "yeniden hesapla" olarak işaretleniyor.
+     Teyitli bant iki durumda kendiliğinden tahminiye dönüyor ve bu
+     veritabanına da yazılıyor: fiyat eşiğin üstüne çıktıysa ya da son
+     hesaplamanın üzerinden 6 ay geçtiyse. */
+  const ALTI_AY = 183 * 86400000;
+  const simdi = Date.now();
+  const tahminiyeDon = [];
   for (const k of kal) {
     const canli = fiyat[sem(k.ticker, k.piyasa)];
     k.fiyat = canli ?? say(k.fiyat_elle);
@@ -726,6 +815,24 @@ async function portfoyVerisi(headers) {
     else if (ou && f <= ou) { k.bant = 'olculu';   k.banda_uzaklik = 0; }
     else if (f <= iu)       { k.bant = 'izle';     k.banda_uzaklik = 0; }
     else                    { k.bant = 'ustunde';  k.banda_uzaklik = (f - iu) / f; }
+
+    const esik = say(k.esik) ?? (iu ? Math.round(iu * 1.1 * 100) / 100 : null);
+    k.esik_etkin = esik;
+    k.esik_alti = !!(f && esik && f <= esik);
+    const bayat = !k.seviye_guncelleme || (simdi - new Date(k.seviye_guncelleme).getTime()) > ALTI_AY;
+    if (k.bant_durumu === 'teyitli' && ((f && esik && f > esik) || bayat)) {
+      k.bant_durumu = 'tahmini';
+      if (k.id) tahminiyeDon.push(k.id);
+    }
+    if (k.bant_durumu !== 'teyitli') k.bant_durumu = 'tahmini';
+    k.yeniden_hesapla = k.esik_alti && k.bant_durumu === 'tahmini';
+  }
+  if (tahminiyeDon.length) {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/portfoy_kalite?id=in.(${tahminiyeDon.join(',')})`, {
+        method: 'PATCH', headers, body: JSON.stringify({ bant_durumu: 'tahmini' }),
+      });
+    } catch (_) { /* yazılamazsa bu yanıtta yine tahmini görünüyor */ }
   }
   // Banda en yakından en uzağa; bant içindekiler en başta, en derin bant önce
   const anahtar = (k) => k.bant === 'cekirdek' ? -3 : k.bant === 'olculu' ? -2
