@@ -2256,6 +2256,50 @@ body.route-haberler #haberlerRoot{display:block;}
 body.route-tezoku   #tezOkuRoot{display:block;}
 body.route-terminal #terminalRoot{display:block;}
 body.route-portfoy  #portfoyRoot{display:block;}
+body.route-raporlar #raporlarRoot{display:block;}
+
+/* ── ARAŞTIRMA ALT SEKMELERİ (Yazılar · Raporlar) ──
+   Üst menüye altıncı sekme eklemek yerine Araştırma'nın altında iki sekme. */
+.pt-alt-sekme{display:flex;gap:6px;margin:24px 0 0;}
+.pt-alt-sekme a{font-size:13px;font-weight:600;color:var(--cream2);padding:7px 15px;border-radius:999px;border:1px solid var(--portal-border);text-decoration:none;transition:color .2s,border-color .2s,background .2s;}
+.pt-alt-sekme a:hover{color:var(--cream);border-color:var(--portal-border-s);}
+body.route-arastirmalar .pt-alt-sekme a[data-route="/arastirmalar"],
+body.route-raporlar .pt-alt-sekme a[data-route="/raporlar"]{color:var(--accent);border-color:rgba(194,173,132,.45);background:var(--accent-dim);}
+
+/* ── RAPORLAR ── kart: yalnızca başlık; okuma: PDF sayfaları */
+.rp-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:44px;}
+.rp-kart{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:150px;padding:22px 22px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
+.rp-kart:hover{transform:translateY(-2px);border-color:rgba(194,173,132,.38);background:rgba(255,255,255,.04);box-shadow:0 16px 44px rgba(0,0,0,.42);}
+.rp-kart-ortu{position:absolute;inset:0;border-radius:inherit;z-index:1;}
+.rp-kart-b{font-family:var(--font-head);font-size:20px;font-weight:600;line-height:1.3;color:var(--cream);}
+.rp-kart:hover .rp-kart-b{color:#f3ecdd;}
+.rp-kart-alt{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;}
+.rp-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:9px 15px;border-radius:8px;border:1px solid rgba(255,255,255,.1);color:var(--cream);background:rgba(255,255,255,.05);text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s,background .2s;}
+.rp-btn:hover{border-color:rgba(194,173,132,.45);color:var(--accent);background:var(--accent-dim);}
+.rp-btn.ana{background:var(--accent);border-color:var(--accent);color:#0b0f15;}
+.rp-btn.ana:hover{background:#d8c49a;border-color:#d8c49a;color:#0b0f15;}
+.rp-oku{max-width:880px;margin:0 auto;padding:30px 0 44px;}
+.rp-geri{display:inline-block;font-size:13px;color:var(--cream2);text-decoration:none;padding:6px 0;}
+.rp-geri:hover{color:var(--accent);}
+.rp-baslik{font-family:var(--font-head);font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.15;color:var(--cream);margin:12px 0 18px;}
+.rp-dugmeler{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;}
+.rp-sayfalar{display:flex;flex-direction:column;gap:14px;}
+.rp-sayfa{position:relative;width:100%;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.rp-sayfa canvas{display:block;width:100%;height:100%;}
+.rp-sayfa::after{content:attr(data-no);position:absolute;right:10px;bottom:8px;font-family:var(--font-mono);font-size:10px;color:rgba(0,0,0,.35);}
+.rp-yukleniyor{color:var(--cream2);font-size:13px;line-height:1.6;padding:18px 0;}
+.rp-yukleniyor .rp-btn{margin:10px 8px 0 0;}
+body.route-raporlar #raporlarRoot .pt-topbar{animation:pfxFade .5s ease both;}
+body.route-raporlar #raporlarRoot .pt-hero > *,body.route-raporlar #raporlarRoot .rp-oku > *{animation:pfxUp .6s cubic-bezier(.4,0,.2,1) backwards;}
+body.route-raporlar #raporlarRoot .rp-liste{animation:pfxUp .6s .12s cubic-bezier(.4,0,.2,1) backwards;}
+@media(max-width:640px){
+  .pt-alt-sekme{margin-top:16px;}
+  .rp-kart{min-height:0;padding:18px 16px 14px;gap:18px;}
+  .rp-kart-b{font-size:18px;}
+  .rp-oku{padding:20px 0 36px;}
+  .rp-sayfalar{gap:10px;}
+  .rp-sayfa{border-radius:4px;}
+}
 
 /* ── PORTFÖY YAPISI (/portfoy) — onaylı yapı, sitenin kart dili ─────
    Yapı portfoy.html'den (sınıf kutuları, kart, cetvel, hap, detay);
@@ -3433,6 +3477,7 @@ body.pr-kilit{overflow:hidden;}
   /* Bulunulan bölüm işaretli — ana sayfadaki .ms-l.aktif ile aynı */
   body.route-tezler       #tezlerRoot       .pt-topnav a[data-route="/tezler"],
   body.route-arastirmalar #arastirmalarRoot .pt-topnav a[data-route="/arastirmalar"],
+  body.route-raporlar     #raporlarRoot     .pt-topnav a[data-route="/arastirmalar"],
   body.route-haberler     #haberlerRoot     .pt-topnav a[data-route="/haberler"],
   body.route-portfoy      #portfoyRoot      .pt-topnav a[data-route="/portfoy"]{
     color:var(--cream);border-bottom-color:var(--accent);}
@@ -3442,6 +3487,7 @@ body.pr-kilit{overflow:hidden;}
 @media(min-width:768px){
   body.route-tezler       #tezlerRoot       .pt-topnav a[data-route="/tezler"],
   body.route-arastirmalar #arastirmalarRoot .pt-topnav a[data-route="/arastirmalar"],
+  body.route-raporlar     #raporlarRoot     .pt-topnav a[data-route="/arastirmalar"],
   body.route-haberler     #haberlerRoot     .pt-topnav a[data-route="/haberler"],
   body.route-portfoy      #portfoyRoot      .pt-topnav a[data-route="/portfoy"]{display:none;}
 }
@@ -4001,7 +4047,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
       <div class="pt-topnav">
         <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
         <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
-        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırmalar</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
         <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
         <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
         <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
@@ -4067,7 +4113,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
       <div class="pt-topnav">
         <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
         <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
-        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırmalar</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
         <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
         <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
         <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
@@ -4101,14 +4147,19 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
       <div class="pt-topnav">
         <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
         <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
-        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırmalar</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
         <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
         <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
         <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
       </div>
     </div>
 
-    <div class="pt-hero" style="padding:46px 0 26px">
+    <nav class="pt-alt-sekme" aria-label="Araştırma bölümleri">
+      <a data-route="/arastirmalar" href="/arastirmalar">Yazılar</a>
+      <a data-route="/raporlar" href="/raporlar">Raporlar</a>
+    </nav>
+
+    <div class="pt-hero" style="padding:34px 0 26px">
       <div class="pt-eyebrow">◈ Derinlemesine Araştırma</div>
       <h1 class="pt-h1" style="font-size:clamp(30px,4vw,44px)">Şirket <em>Araştırmaları</em></h1>
       <p class="pt-lede">Sektörel ve şirket bazlı derin araştırmalar — videolarımdaki analizlerin yayınlanmış, okunabilir hali. Bir araştırmaya tıkla, tamamını oku.</p>
@@ -4128,6 +4179,58 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
 <!-- /arastirmalarRoot -->
 
 <!-- ═══════════════════════════════════════════════════════════
+     RAPORLAR  (route: "/raporlar", "/raporlar/<slug>") — Araştırma
+     çatısının ikinci sekmesi. Liste yalnızca başlık; okuma sayfasında
+     PDF sitenin içinde (pdf.js), ayrıca "Yeni sekmede aç" ve "İndir".
+     ═══════════════════════════════════════════════════════════ -->
+<div id="raporlarRoot" class="rv">
+  <div class="pt-wrap">
+    <div class="pt-topbar">
+      <div class="pt-brand-lockup" data-route="/" style="cursor:pointer">
+        <div class="pt-brand">
+          <div class="pt-brand-tag">Finansal Araştırma & Medya</div>
+          <div class="pt-brand-name">Barış <span>Investing</span></div>
+        </div>
+      </div>
+      <div class="pt-topnav">
+        <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
+        <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
+        <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
+        <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
+        <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <nav class="pt-alt-sekme" aria-label="Araştırma bölümleri">
+      <a data-route="/arastirmalar" href="/arastirmalar">Yazılar</a>
+      <a data-route="/raporlar" href="/raporlar">Raporlar</a>
+    </nav>
+
+    <div id="raporListe">
+      <div class="pt-hero" style="padding:34px 0 26px">
+        <div class="pt-eyebrow">◈ Araştırma</div>
+        <h1 class="pt-h1" style="font-size:clamp(30px,4vw,44px)">Raporlar</h1>
+      </div>
+      <div class="rp-liste" id="raporKartlar"></div>
+    </div>
+
+    <div class="rp-oku" id="raporOku" hidden>
+      <a class="rp-geri" data-route="/raporlar" href="/raporlar">← Tüm raporlar</a>
+      <h1 class="rp-baslik" id="raporBaslik"></h1>
+      <div class="rp-dugmeler" id="raporDugmeler"></div>
+      <div class="rp-sayfalar" id="raporSayfalar"></div>
+    </div>
+
+    <div class="pt-foot">
+      <div class="pt-foot-l">© Barış Investing · Araştırma &amp; bilgi amaçlıdır, yatırım tavsiyesi değildir.</div>
+      <a class="pt-enter" data-route="/" href="/">← Ana Sayfa</a>
+    </div>
+  </div>
+</div>
+<!-- /raporlarRoot -->
+
+<!-- ═══════════════════════════════════════════════════════════
      HABERLER  (route: "/haberler")  — piyasa notları / haber yazıları
      ═══════════════════════════════════════════════════════════ -->
 <div id="haberlerRoot" class="rv">
@@ -4142,7 +4245,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
       <div class="pt-topnav">
         <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
         <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
-        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırmalar</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
         <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
         <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
         <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
@@ -4185,7 +4288,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
       <div class="pt-topnav">
         <a class="pt-sec-link" data-route="/" href="/" style="margin-right:6px">Öne Çıkan</a>
         <a class="pt-sec-link" data-route="/tezler" href="/tezler" style="margin-right:6px">Tezler</a>
-        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırmalar</a>
+        <a class="pt-sec-link" data-route="/arastirmalar" href="/arastirmalar" style="margin-right:6px">Araştırma</a>
         <a class="pt-sec-link" data-route="/haberler" href="/haberler" style="margin-right:6px">Haberler</a>
         <a class="pt-sec-link" data-route="/portfoy" href="/portfoy" style="margin-right:6px">Portföy</a>
         <a class="pt-enter" data-route="/terminal" href="/terminal">Terminal'e Giriş <span class="arr">→</span></a>
@@ -7721,17 +7824,20 @@ function garpAnalizAc(ticker) {
                   haberler:'Haberler — Barış Investing',
                   tezoku:'Yatırım Tezi — Barış Investing',
                   terminal:'Terminal — Barış Investing',
-                  portfoy:'Portföy Yapısı — Barış Investing' };
+                  portfoy:'Portföy Yapısı — Barış Investing',
+                  raporlar:'Raporlar — Barış Investing' };
 
   function applyRoute(path, replace){
     let view = 'portal';
     const tezMatch = path.match(/^\/tez\/(\d+)/);
+    const raporMatch = path.match(/^\/raporlar\/([a-z0-9-]+)/);
     if (/^\/terminal(\/|$)/.test(path)) view = 'terminal';
     else if (tezMatch) view = 'tezoku';
     else if (/^\/tezler(\/|$)/.test(path)) view = 'tezler';
     else if (/^\/arastirmalar(\/|$)/.test(path)) view = 'arastirmalar';
     else if (/^\/haberler(\/|$)/.test(path)) view = 'haberler';
     else if (/^\/portfoy(\/|$)/.test(path)) view = 'portfoy';
+    else if (/^\/raporlar(\/|$)/.test(path)) view = 'raporlar';
     if (view === 'portal'){ location.replace('/'); return; } // eski portal kaldırıldı → yeni landing'e tam yükleme
     document.body.classList.toggle('route-terminal', view==='terminal');
     document.body.classList.toggle('route-tezler',   view==='tezler');
@@ -7739,8 +7845,9 @@ function garpAnalizAc(ticker) {
     document.body.classList.toggle('route-haberler', view==='haberler');
     document.body.classList.toggle('route-tezoku',   view==='tezoku');
     document.body.classList.toggle('route-portfoy',  view==='portfoy');
+    document.body.classList.toggle('route-raporlar', view==='raporlar');
     document.title = TITLE[view] || TITLE.portal;
-    const norm = view==='terminal' ? '/terminal' : view==='tezler' ? '/tezler' : view==='arastirmalar' ? '/arastirmalar' : view==='haberler' ? '/haberler' : view==='portfoy' ? '/portfoy' : ('/tez/'+tezMatch[1]);
+    const norm = view==='terminal' ? '/terminal' : view==='tezler' ? '/tezler' : view==='arastirmalar' ? '/arastirmalar' : view==='haberler' ? '/haberler' : view==='portfoy' ? '/portfoy' : view==='raporlar' ? (raporMatch ? '/raporlar/'+raporMatch[1] : '/raporlar') : ('/tez/'+tezMatch[1]);
     if (replace) history.replaceState({route:norm}, '', norm + (location.search||'') + (location.hash||''));
     // Tezin alt abonelik çubuğu body'de duruyor; sayfa değişince onunla
     // birlikte kalıyordu (tezden /portfoy'a geçince altta açık kalıyordu).
@@ -7752,6 +7859,7 @@ function garpAnalizAc(ticker) {
     else if (view==='arastirmalar'){ window.scrollTo(0,0); loadArastirmalarPage(); }
     else if (view==='haberler'){ window.scrollTo(0,0); loadHaberlerPage(); }
     else if (view==='portfoy'){ window.scrollTo(0,0); loadPortfoyPage(); }
+    else if (view==='raporlar'){ window.scrollTo(0,0); loadRaporlarPage(raporMatch ? raporMatch[1] : null); }
     else if (view==='tezoku'){ window.scrollTo(0,0); loadTezOku(parseInt(tezMatch[1],10)); }
     maybeOpenDeepTez();
     if (typeof window.trackEvent === 'function') window.trackEvent('route_view', { route: view });
@@ -9254,6 +9362,107 @@ function garpAnalizAc(ticker) {
     a.setAttribute('data-route', '/portfoy#' + capa);
     a.innerHTML = `<b>Sınıf</b>${esc(ad)} →`;
     kunye.appendChild(a);
+  }
+
+  /* ── RAPORLAR (/raporlar) ──────────────────────────────────────────
+     Liste yalnızca başlık. Okuma /raporlar/<slug>: PDF sitenin içinde
+     pdf.js ile sayfa sayfa çiziliyor — telefon tarayıcıları <iframe>'deki
+     PDF'i göstermiyor, indirmeye zorluyor. Sayfalar ekrana yaklaştıkça
+     çiziliyor (11 sayfanın hepsini birden çizmek telefonda yüzlerce MB).
+     pdf.js yalnızca bir rapor açılınca yükleniyor.
+     Yeni rapor: dosyayı pdf/ altına koy, aşağıya bir satır ekle. */
+  const RAPORLAR = [
+    { slug: 'nvidia-10q-aralik-2026', baslik: "Nvidia'nın 10-Q'su: Dipnotlarda Ne Yazıyor?",
+      dosya: '/pdf/nvidia-10q-turkce.pdf', indirAd: 'Baris-Investing-Nvidia-10-Q-Aralik-2026.pdf' },
+  ];
+  const PDFJS_KOK = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let _pdfjsP = null, _raporSon = null, _raporGozcu = null;
+  function pdfjsYukle(){
+    if (!_pdfjsP) _pdfjsP = new Promise((ok, no) => {
+      if (window.pdfjsLib) return ok(window.pdfjsLib);
+      const sc = document.createElement('script');
+      sc.src = PDFJS_KOK + 'pdf.min.js'; sc.async = true;
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_KOK + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      sc.onerror = () => { _pdfjsP = null; no(new Error('pdf.js yüklenemedi')); };
+      document.head.appendChild(sc);
+    });
+    return _pdfjsP;
+  }
+  function raporDugmeleri(r){
+    return `<a class="rp-btn" href="${r.dosya}" target="_blank" rel="noopener">Yeni sekmede aç ↗</a>`
+         + `<a class="rp-btn ana" href="${r.dosya}" download="${esc(r.indirAd)}">İndir</a>`;
+  }
+  function loadRaporlarPage(slug){
+    const liste = document.getElementById('raporListe'), oku = document.getElementById('raporOku');
+    if (!liste || !oku) return;
+    const r = slug ? RAPORLAR.find(x => x.slug === slug) : null;
+    if (_raporGozcu) { _raporGozcu.disconnect(); _raporGozcu = null; }
+    if (!r) {
+      _raporSon = null;
+      if (slug) history.replaceState({ route: '/raporlar' }, '', '/raporlar');   // bilinmeyen rapor → liste
+      document.title = TITLE.raporlar;
+      liste.hidden = false; oku.hidden = true;
+      document.getElementById('raporKartlar').innerHTML = RAPORLAR.map(x => `
+        <article class="rp-kart">
+          <a class="rp-kart-ortu" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}" aria-label="${esc(x.baslik)}"></a>
+          <div class="rp-kart-b">${esc(x.baslik)}</div>
+          <div class="rp-kart-alt">
+            <a class="rp-btn ana" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}">Oku →</a>
+            <a class="rp-btn" href="${x.dosya}" download="${esc(x.indirAd)}">İndir</a>
+          </div>
+        </article>`).join('') || '<div class="pt-tez-skel">Henüz rapor yok.</div>';
+      return;
+    }
+    liste.hidden = true; oku.hidden = false;
+    document.title = r.baslik + ' — Barış Investing';
+    document.getElementById('raporBaslik').textContent = r.baslik;
+    document.getElementById('raporDugmeler').innerHTML = raporDugmeleri(r);
+    raporCiz(r);
+  }
+  async function raporCiz(r){
+    const kap = document.getElementById('raporSayfalar');
+    _raporSon = r.slug;
+    kap.innerHTML = '<div class="rp-yukleniyor">Rapor yükleniyor…</div>';
+    try {
+      const lib = await pdfjsYukle();
+      const pdf = await lib.getDocument(r.dosya).promise;
+      if (_raporSon !== r.slug) return;
+      kap.innerHTML = '';
+      // Önce bütün sayfaların yeri (doğru en-boy oranıyla) — kaydırma zıplamasın
+      const kutular = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const k = document.createElement('div');
+        k.className = 'rp-sayfa'; k.dataset.no = i; k.dataset.sayfa = i;
+        k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Sayfa ' + i);
+        k.style.aspectRatio = '595 / 842';
+        kap.appendChild(k); kutular.push(k);
+      }
+      const ciz = async (k) => {
+        if (k.dataset.cizildi) return;
+        k.dataset.cizildi = '1';
+        const sayfa = await pdf.getPage(+k.dataset.sayfa);
+        if (_raporSon !== r.slug) return;
+        const v1 = sayfa.getViewport({ scale: 1 });
+        k.style.aspectRatio = v1.width + ' / ' + v1.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const gen = Math.min(Math.max(k.clientWidth, 320) * dpr, 1600);   // bellek tavanı
+        const vp = sayfa.getViewport({ scale: gen / v1.width });
+        const c = document.createElement('canvas');
+        c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        await sayfa.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        if (_raporSon === r.slug) k.appendChild(c);
+      };
+      if ('IntersectionObserver' in window) {
+        _raporGozcu = new IntersectionObserver(gs => gs.forEach(g => { if (g.isIntersecting) { _raporGozcu && _raporGozcu.unobserve(g.target); ciz(g.target); } }),
+          { rootMargin: '1200px 0px' });
+        kutular.forEach(k => _raporGozcu.observe(k));
+      } else {
+        for (const k of kutular) await ciz(k);
+      }
+    } catch (e) {
+      if (_raporSon !== r.slug) return;
+      kap.innerHTML = `<div class="rp-yukleniyor">Rapor burada açılamadı; yeni sekmede açabilir ya da indirebilirsin.<br>${raporDugmeleri(r)}</div>`;
+    }
   }
 
   async function loadHaberlerPage(){

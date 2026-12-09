@@ -27,6 +27,12 @@
       ]
     },
     {
+      "source": "/pdf/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -50,6 +56,8 @@
     { "source": "/haber/:id", "destination": "/api/tez-admin?html=1&id=:id" },
     { "source": "/haber/(.*)", "destination": "/app.html" },
     { "source": "/portfoy", "destination": "/app.html" },
-    { "source": "/portfoy/(.*)", "destination": "/app.html" }
+    { "source": "/portfoy/(.*)", "destination": "/app.html" },
+    { "source": "/raporlar", "destination": "/app.html" },
+    { "source": "/raporlar/(.*)", "destination": "/app.html" }
   ]
 }
