@@ -2267,16 +2267,20 @@ body.route-arastirmalar .pt-alt-sekme a[data-route="/arastirmalar"],
 body.route-raporlar .pt-alt-sekme a[data-route="/raporlar"]{color:var(--accent);border-color:rgba(194,173,132,.45);background:var(--accent-dim);}
 
 /* ── RAPORLAR ── kart: yalnızca başlık; okuma: PDF sayfaları */
-.rp-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:44px;}
-.rp-kart{position:relative;display:flex;align-items:stretch;gap:18px;min-height:150px;padding:18px 20px 18px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
-.rp-kart:hover{transform:translateY(-2px);border-color:rgba(194,173,132,.38);background:rgba(255,255,255,.04);box-shadow:0 16px 44px rgba(0,0,0,.42);}
-.rp-kart-ortu{position:absolute;inset:0;border-radius:inherit;z-index:1;}
-.rp-kapak{flex:none;width:104px;height:auto;aspect-ratio:360/509;object-fit:cover;border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);transition:transform .25s;}
-.rp-kart:hover .rp-kapak{transform:translateY(-2px) rotate(-1deg);}
-.rp-kart-ic{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:18px;}
-.rp-kart-b{font-family:var(--font-head);font-size:20px;font-weight:600;line-height:1.3;color:var(--cream);}
-.rp-kart:hover .rp-kart-b{color:#f3ecdd;}
-.rp-kart-alt{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;}
+.rp-liste{margin-bottom:44px;}
+/* Rapor kartı = tez kartı (.pt-tez-card): üstte kapak, altta başlık.
+   Kapak dikey bir PDF sayfası; yatay alanın ortasında duruyor, arkasını
+   aynı kapağın bulanık hâli dolduruyor. */
+.rp-kart{position:relative;}
+.rp-kart-ortu{position:absolute;inset:0;border-radius:inherit;z-index:3;}
+.rp-cover{background:#0b0f15;}
+.rp-cover-arka{position:absolute;inset:-24px;background-size:cover;background-position:center 30%;filter:blur(18px) brightness(.5) saturate(1.2);}
+.ptz-cover.rp-cover img{position:absolute;left:50%;top:54%;width:auto;height:84%;transform:translate(-50%,-50%);object-fit:contain;opacity:1;border-radius:4px;box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);transition:transform .4s;}
+.pt-tez-card:hover .ptz-cover.rp-cover img{transform:translate(-50%,-50%) scale(1.05);}
+.rp-cover::after{z-index:1;background:linear-gradient(to top,var(--surface),transparent 38%);}
+.rp-kart .ptz-foot{position:relative;}
+.rp-indir{position:relative;z-index:4;order:3;margin-left:auto;font-size:13px;font-weight:600;color:var(--cream2);text-decoration:none;padding:6px 2px;}
+.rp-indir:hover{color:var(--accent);}
 .rp-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:9px 15px;border-radius:8px;border:1px solid rgba(255,255,255,.1);color:var(--cream);background:rgba(255,255,255,.05);text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s,background .2s;}
 .rp-btn:hover{border-color:rgba(194,173,132,.45);color:var(--accent);background:var(--accent-dim);}
 .rp-btn.ana{background:var(--accent);border-color:var(--accent);color:#0b0f15;}
@@ -2297,9 +2301,6 @@ body.route-raporlar #raporlarRoot .pt-hero > *,body.route-raporlar #raporlarRoot
 body.route-raporlar #raporlarRoot .rp-liste{animation:pfxUp .6s .12s cubic-bezier(.4,0,.2,1) backwards;}
 @media(max-width:640px){
   .pt-alt-sekme{margin-top:16px;}
-  .rp-kart{min-height:0;padding:14px;gap:14px;}
-  .rp-kapak{width:84px;}
-  .rp-kart-b{font-size:18px;}
   .rp-oku{padding:20px 0 36px;}
   .rp-sayfalar{gap:10px;}
   .rp-sayfa{border-radius:4px;}
@@ -4216,7 +4217,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
         <div class="pt-eyebrow">◈ Araştırma</div>
         <h1 class="pt-h1" style="font-size:clamp(30px,4vw,44px)">Raporlar</h1>
       </div>
-      <div class="rp-liste" id="raporKartlar"></div>
+      <div class="pt-tez-grid rp-liste" id="raporKartlar"></div>
     </div>
 
     <div class="rp-oku" id="raporOku" hidden>
@@ -9408,14 +9409,14 @@ function garpAnalizAc(ticker) {
       document.title = TITLE.raporlar;
       liste.hidden = false; oku.hidden = true;
       document.getElementById('raporKartlar').innerHTML = RAPORLAR.map(x => `
-        <article class="rp-kart">
+        <article class="pt-tez-card rp-kart">
           <a class="rp-kart-ortu" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}" aria-label="${esc(x.baslik)}"></a>
-          ${x.kapak ? `<img class="rp-kapak" src="${x.kapak}" alt="" width="360" height="509" loading="lazy" decoding="async">` : ''}
-          <div class="rp-kart-ic">
-            <div class="rp-kart-b">${esc(x.baslik)}</div>
-            <div class="rp-kart-alt">
-              <a class="rp-btn ana" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}">Oku →</a>
-              <a class="rp-btn" href="${x.dosya}" download="${esc(x.indirAd)}">İndir</a>
+          ${x.kapak ? `<div class="ptz-cover rp-cover"><span class="rp-cover-arka" style="background-image:url('${x.kapak}')"></span><img src="${x.kapak}" alt="" width="360" height="509" loading="lazy" decoding="async"></div>` : ''}
+          <div class="ptz-body">
+            <div class="ptz-title">${esc(x.baslik)}</div>
+            <div class="ptz-foot">
+              <span class="ptz-read">Raporu Oku →</span>
+              <a class="rp-indir" href="${x.dosya}" download="${esc(x.indirAd)}">İndir</a>
             </div>
           </div>
         </article>`).join('') || '<div class="pt-tez-skel">Henüz rapor yok.</div>';
