@@ -2268,9 +2268,12 @@ body.route-raporlar .pt-alt-sekme a[data-route="/raporlar"]{color:var(--accent);
 
 /* ── RAPORLAR ── kart: yalnızca başlık; okuma: PDF sayfaları */
 .rp-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:44px;}
-.rp-kart{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:150px;padding:22px 22px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
+.rp-kart{position:relative;display:flex;align-items:stretch;gap:18px;min-height:150px;padding:18px 20px 18px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;}
 .rp-kart:hover{transform:translateY(-2px);border-color:rgba(194,173,132,.38);background:rgba(255,255,255,.04);box-shadow:0 16px 44px rgba(0,0,0,.42);}
 .rp-kart-ortu{position:absolute;inset:0;border-radius:inherit;z-index:1;}
+.rp-kapak{flex:none;width:104px;height:auto;aspect-ratio:360/509;object-fit:cover;border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);transition:transform .25s;}
+.rp-kart:hover .rp-kapak{transform:translateY(-2px) rotate(-1deg);}
+.rp-kart-ic{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:18px;}
 .rp-kart-b{font-family:var(--font-head);font-size:20px;font-weight:600;line-height:1.3;color:var(--cream);}
 .rp-kart:hover .rp-kart-b{color:#f3ecdd;}
 .rp-kart-alt{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;}
@@ -2294,7 +2297,8 @@ body.route-raporlar #raporlarRoot .pt-hero > *,body.route-raporlar #raporlarRoot
 body.route-raporlar #raporlarRoot .rp-liste{animation:pfxUp .6s .12s cubic-bezier(.4,0,.2,1) backwards;}
 @media(max-width:640px){
   .pt-alt-sekme{margin-top:16px;}
-  .rp-kart{min-height:0;padding:18px 16px 14px;gap:18px;}
+  .rp-kart{min-height:0;padding:14px;gap:14px;}
+  .rp-kapak{width:84px;}
   .rp-kart-b{font-size:18px;}
   .rp-oku{padding:20px 0 36px;}
   .rp-sayfalar{gap:10px;}
@@ -9373,7 +9377,8 @@ function garpAnalizAc(ticker) {
      Yeni rapor: dosyayı pdf/ altına koy, aşağıya bir satır ekle. */
   const RAPORLAR = [
     { slug: 'nvidia-10q-aralik-2026', baslik: "Nvidia'nın 10-Q'su: Dipnotlarda Ne Yazıyor?",
-      dosya: '/pdf/nvidia-10q-turkce.pdf', indirAd: 'Baris-Investing-Nvidia-10-Q-Aralik-2026.pdf' },
+      dosya: '/pdf/nvidia-10q-turkce.pdf', indirAd: 'Baris-Investing-Nvidia-10-Q-Aralik-2026.pdf',
+      kapak: '/pdf/nvidia-10q-kapak.jpg' },   // raporun 1. sayfası, 360px JPEG
   ];
   const PDFJS_KOK = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   let _pdfjsP = null, _raporSon = null, _raporGozcu = null;
@@ -9405,10 +9410,13 @@ function garpAnalizAc(ticker) {
       document.getElementById('raporKartlar').innerHTML = RAPORLAR.map(x => `
         <article class="rp-kart">
           <a class="rp-kart-ortu" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}" aria-label="${esc(x.baslik)}"></a>
-          <div class="rp-kart-b">${esc(x.baslik)}</div>
-          <div class="rp-kart-alt">
-            <a class="rp-btn ana" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}">Oku →</a>
-            <a class="rp-btn" href="${x.dosya}" download="${esc(x.indirAd)}">İndir</a>
+          ${x.kapak ? `<img class="rp-kapak" src="${x.kapak}" alt="" width="360" height="509" loading="lazy" decoding="async">` : ''}
+          <div class="rp-kart-ic">
+            <div class="rp-kart-b">${esc(x.baslik)}</div>
+            <div class="rp-kart-alt">
+              <a class="rp-btn ana" href="/raporlar/${x.slug}" data-route="/raporlar/${x.slug}">Oku →</a>
+              <a class="rp-btn" href="${x.dosya}" download="${esc(x.indirAd)}">İndir</a>
+            </div>
           </div>
         </article>`).join('') || '<div class="pt-tez-skel">Henüz rapor yok.</div>';
       return;
