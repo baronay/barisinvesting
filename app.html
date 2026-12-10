@@ -3859,6 +3859,7 @@ a.tzk-pf:hover b{opacity:1;color:var(--accent);}
   .tzo-term-b{justify-content:center;}
 }
 </style>
+<script src="/raporlar.js"></script>
 <body>
 <div id="globalToast"><span class="toast-dot"></span><span class="toast-msg"></span></div>
 
@@ -9376,11 +9377,7 @@ function garpAnalizAc(ticker) {
      çiziliyor (11 sayfanın hepsini birden çizmek telefonda yüzlerce MB).
      pdf.js yalnızca bir rapor açılınca yükleniyor.
      Yeni rapor: dosyayı pdf/ altına koy, aşağıya bir satır ekle. */
-  const RAPORLAR = [
-    { slug: 'nvidia-10q-aralik-2026', baslik: "Nvidia'nın 10-Q'su: Dipnotlarda Ne Yazıyor?",
-      dosya: '/pdf/nvidia-10q-turkce.pdf', indirAd: 'Baris-Investing-Nvidia-10-Q-Aralik-2026.pdf',
-      kapak: '/pdf/nvidia-10q-kapak.jpg' },   // raporun 1. sayfası, 360px JPEG
-  ];
+  const RAPORLAR = window.RAPORLAR || [];   // tek kaynak: /raporlar.js (ana sayfadaki kutu da okuyor)
   const PDFJS_KOK = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
   let _pdfjsP = null, _raporSon = null, _raporGozcu = null;
   function pdfjsYukle(){
