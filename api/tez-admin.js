@@ -124,7 +124,8 @@ export default async function handler(req, res) {
       // Adet, maliyet, tutar ve ağırlık HİÇBİR koşulda bu uçtan çıkmaz:
       // gerçek portföy büyüklüğü/ağırlığı yalnızca admin ucunda görünür.
       const pozisyonlar = v.pozisyonlar
-        .filter(p => p.sinif !== 'swing' && p.durum === 'acik')
+        // Bağlı tezi yayından kalkan / kapanan / silinen pozisyon da gösterilmiyor
+        .filter(p => p.sinif !== 'swing' && p.durum === 'acik' && !TEZ_GIZLI.includes(p.tez_durumu))
         .map(p => {
           const sv = p.sinif_veri || {};
           // Seviyeler p.seviye'den (TL karşılığı güncel kurla hesaplanmış);
@@ -161,7 +162,8 @@ export default async function handler(req, res) {
         bant_durumu: k.bant_durumu, seviye_guncelleme: k.seviye_guncelleme || null,
         yeniden_hesapla: k.yeniden_hesapla,
         tavan: k.tavan ?? null, aciklama: k.aciklama || null, logo_url: k.logo_url || null,
-        tez_id: k.tez_id ?? null,
+        // Tezi yayında değilse kart teze gitmesin (satır yine görünür)
+        tez_id: TEZ_GIZLI.includes(k.tez_durumu) ? null : (k.tez_id ?? null),
       }));
 
       // 14 kadar ticker için Yahoo çağrısı var; her ziyaretçide tekrarlanmasın
@@ -665,6 +667,17 @@ export default async function handler(req, res) {
   // DELETE — tez sil
   if (req.method === 'DELETE') {
     const { id } = req.body;
+    /* Teze bağlı açık pozisyon "kapalı"ya çekiliyor: tez silinince FK
+       tez_id'yi boşaltıyor, sonradan "tezi silinmiş" diye anlaşılamıyor
+       ve pozisyon /portfoy'da kalıyordu. Tablo yoksa sessizce geçiliyor. */
+    const tid = String(id || '').replace(/[^0-9]/g, '');
+    if (tid) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/portfoy_pozisyonlar?tez_id=eq.${tid}&durum=eq.acik`, {
+          method: 'PATCH', headers, body: JSON.stringify({ durum: 'kapali', guncelleme: new Date().toISOString() }),
+        });
+      } catch (_) { /* portföy tablosu yoksa tez silme yine sürsün */ }
+    }
     await fetch(`${SUPABASE_URL}/rest/v1/tezler?id=eq.${id}`, { method: 'DELETE', headers });
     return res.status(200).json({ ok: true });
   }
@@ -740,6 +753,9 @@ async function yahooFiyat(sym) {
   } catch (_) { return null; }
 }
 
+// Bağlı tezi bu durumlardaysa pozisyon herkese açık sayfada gösterilmiyor
+const TEZ_GIZLI = ['yayinda_degil', 'kapandi', 'silindi'];
+
 // Pozisyon seviyeleri (sinif_veri içinde). Değişince seviye_guncelleme bugüne çekiliyor.
 const SEVIYE_ANAHTAR = ['satis_1', 'satis_1_ust', 'satis_2', 'alim_tam_ust', 'alim_olculu_ust', 'alim_izle_ust'];
 const KALITE_BANT = ['izle_alt', 'izle_ust', 'olculu_alt', 'olculu_ust', 'cekirdek_ust'];
@@ -770,6 +786,25 @@ async function portfoyVerisi(headers) {
     return { hata: kurulum ? 'Tablolar kurulmamis: sql/portfoy.sql calistirilmali' : 'okunamadi', kurulum };
   }
   const poz = P.satirlar || [], kal = K.satirlar || [];
+
+  /* Bağlı tezin durumu: yayından kalkan, kapanan ya da silinen teze bağlı
+     pozisyon /portfoy'da gösterilmiyor (kalite satırında yalnızca tez
+     bağlantısı düşüyor). Durum okunamazsa 'bilinmiyor': gizlenmiyor —
+     bir okuma hatası sayfayı boşaltmasın. */
+  const tezIdler = [...new Set([...poz, ...kal].map(x => x.tez_id).filter(Boolean))];
+  const tezDurum = {};
+  if (tezIdler.length) {
+    try {
+      const tr = await fetch(`${SUPABASE_URL}/rest/v1/tezler?id=in.(${tezIdler.join(',')})&select=id,yayinda,durum`, { headers });
+      if (tr.ok) {
+        for (const t of await tr.json()) {
+          tezDurum[t.id] = !t.yayinda ? 'yayinda_degil' : t.durum === 'kapandi' ? 'kapandi' : 'aktif';
+        }
+        for (const i of tezIdler) if (!tezDurum[i]) tezDurum[i] = 'silindi';
+      }
+    } catch (_) { /* durum bilinmiyor → gizleme yok */ }
+  }
+  for (const x of [...poz, ...kal]) x.tez_durumu = x.tez_id ? (tezDurum[x.tez_id] || 'bilinmiyor') : null;
 
   // Fiyatlar: sembolleri tekilleştir, paralel çek
   const sem = (t, p) => (p === 'BIST' ? t + '.IS' : t);

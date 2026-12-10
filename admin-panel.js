@@ -1304,6 +1304,15 @@ function pfFmt(x, para) {
 }
 function pfPct(x) { return (x == null || isNaN(x)) ? '—' : '%' + (x * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
 
+/* Bağlı tez yayından kalktı / kapandı / silindiyse: pozisyon /portfoy'da
+   gizli (kalite satırında yalnızca tez bağlantısı düşüyor). Sunucu söylüyor. */
+const PF_TEZ_DURUM_AD = { yayinda_degil: 'tez yayında değil', kapandi: 'tez kapandı', silindi: 'tez silindi' };
+function pfTezEtiketi(x, kalite) {
+  const ad = PF_TEZ_DURUM_AD[x.tez_durumu];
+  if (!ad) return '';
+  return ` <span class="pf-uyari" title="Bağlı tez (#${pfEsc(x.tez_id)}) ${ad}. ${kalite ? 'Kart sitede kalıyor ama teze gitmiyor.' : 'Pozisyon /portfoy sayfasında gösterilmiyor; tez yeniden yayına alınırsa geri gelir.'}">${ad[0].toUpperCase() + ad.slice(1)} · ${kalite ? 'bağ gizli' : 'sitede gizli'}</span>`;
+}
+
 function pfCiz() {
   const kok = document.getElementById('pfListe');
   if (!kok || !_pf) return;
@@ -1321,7 +1330,7 @@ function pfCiz() {
       : p.sinif === 'swing' ? `G ${pfFmt(sv.giris, p.para)} · S ${pfFmt(sv.stop, p.para)} · H ${pfFmt(sv.hedef, p.para)}` : '—';
     const donuk = sv.donduruldu ? ' <span title="' + pfEsc(sv.donduruldu_not || '') + '">❄</span>' : '';
     return `<tr style="${p.durum === 'kapali' ? 'opacity:.5' : ''}">
-      <td><b class="admin-email">${pfEsc(p.ticker)}</b> <span style="opacity:.6">${pfEsc(p.piyasa)}</span>${donuk}</td>
+      <td><b class="admin-email">${pfEsc(p.ticker)}</b> <span style="opacity:.6">${pfEsc(p.piyasa)}</span>${donuk}${pfTezEtiketi(p)}</td>
       <td>${pfEsc(PF_SINIF_AD[p.sinif] || p.sinif)}${p.durum === 'kapali' ? ' · kapalı' : ''}</td>
       <td>${pfEsc(p.kova || '—')}</td>
       <td>${p.adet != null ? Number(p.adet).toLocaleString('tr-TR') : '—'}</td>
@@ -1342,7 +1351,7 @@ function pfCiz() {
     const etiket = k.yeniden_hesapla
       ? ` <span class="pf-uyari" title="Fiyat yeniden hesaplama eşiğinin (${pfFmt(k.esik_etkin, para)}) altında; bantı son bilançoyla hesaplayıp 'teyitli' kaydet">Yeniden hesapla</span>` : '';
     return `<tr>
-      <td><b class="admin-email">${pfEsc(k.ticker)}</b>${k.kova_tek ? ' <span style="opacity:.6" title="Kovadan tek pozisyon">①</span>' : ''}</td>
+      <td><b class="admin-email">${pfEsc(k.ticker)}</b>${k.kova_tek ? ' <span style="opacity:.6" title="Kovadan tek pozisyon">①</span>' : ''}${pfTezEtiketi(k, true)}</td>
       <td>${pfEsc(k.kova || '—')}</td>
       <td>${pfFmt(k.fiyat, para)}</td>
       <td>${pfFmt(k.izle_alt, para)}–${pfFmt(k.izle_ust, para)}</td>
